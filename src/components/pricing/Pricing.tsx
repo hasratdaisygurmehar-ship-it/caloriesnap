@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -35,7 +34,7 @@ export function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$9.99',
+      price: '$1 (Rupees)',
       description: 'Unlock the power of AI scanning.',
       features: [
         'Everything in Free',
