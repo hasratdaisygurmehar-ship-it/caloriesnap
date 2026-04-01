@@ -1,21 +1,32 @@
+
 'use client';
 
 import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, Star, ShieldCheck } from 'lucide-react';
+import { Check, Zap, Star, ShieldCheck, Lock } from 'lucide-react';
+import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export function Pricing() {
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const handleUpgrade = (plan: string) => {
+    if (!user || !db) return;
+    const userRef = doc(db, 'users', user.uid);
+    setDocumentNonBlocking(userRef, { plan: plan.toLowerCase() }, { merge: true });
+  };
+
   const plans = [
     {
       name: 'Free',
       price: '$0',
-      description: 'Perfect for getting started.',
+      description: 'The basics for your health journey.',
       features: [
-        '3 AI Scans per day',
-        'Basic nutritional info',
-        '24h History log',
+        'Daily Progress Dashboard',
+        'Custom Calorie Goal',
         'Standard support'
       ],
       buttonText: 'Current Plan',
@@ -25,12 +36,12 @@ export function Pricing() {
     {
       name: 'Pro',
       price: '$9.99',
-      description: 'For serious nutrition tracking.',
+      description: 'Unlock the power of AI scanning.',
       features: [
-        'Unlimited AI Scans',
+        'Everything in Free',
+        'Unlimited AI Meal Scans',
         'Itemized food breakdown',
         'Full History access',
-        'Daily Goal customization',
         'Priority AI analysis'
       ],
       buttonText: 'Upgrade to Pro',
@@ -104,6 +115,7 @@ export function Pricing() {
               <Button 
                 variant={plan.variant} 
                 className={`w-full h-14 rounded-2xl font-black text-lg shadow-lg ${plan.popular ? 'bg-white text-primary hover:bg-white/90 shadow-black/10' : 'shadow-primary/10'}`}
+                onClick={() => plan.name !== 'Free' && handleUpgrade(plan.name)}
               >
                 {plan.buttonText}
               </Button>

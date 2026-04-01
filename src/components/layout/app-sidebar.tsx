@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -7,7 +8,8 @@ import {
   Utensils,
   LogOut,
   LayoutDashboard,
-  CreditCard
+  CreditCard,
+  Lock
 } from 'lucide-react';
 
 import {
@@ -22,8 +24,9 @@ import {
   SidebarGroupLabel,
   SidebarGroupContent,
 } from '@/components/ui/sidebar';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { doc } from 'firebase/firestore';
 
 interface AppSidebarProps {
   currentTab: string;
@@ -33,12 +36,21 @@ interface AppSidebarProps {
 export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
   const { user } = useUser();
   const auth = useAuth();
+  const db = useFirestore();
+
+  const profileRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+
+  const { data: profile } = useDoc(profileRef);
+  const userPlan = profile?.plan || 'free';
 
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'scan', label: 'Meal Scanner', icon: Camera },
-    { id: 'history', label: 'Recent History', icon: History },
-    { id: 'pricing', label: 'Plans & Pricing', icon: CreditCard },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, free: true },
+    { id: 'scan', label: 'Meal Scanner', icon: Camera, free: false },
+    { id: 'history', label: 'Recent History', icon: History, free: false },
+    { id: 'pricing', label: 'Plans & Pricing', icon: CreditCard, free: true },
   ];
 
   return (
@@ -61,21 +73,27 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.id}>
-                  <SidebarMenuButton
-                    isActive={currentTab === item.id}
-                    onClick={() => onTabChange(item.id)}
-                    tooltip={item.label}
-                    className="h-11 px-4 transition-all hover:bg-primary/5 active:scale-95"
-                  >
-                    <item.icon className={`h-5 w-5 ${currentTab === item.id ? 'text-primary' : 'text-muted-foreground'}`} />
-                    <span className={`font-bold ${currentTab === item.id ? 'text-foreground' : 'text-muted-foreground'}`}>
-                      {item.label}
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {menuItems.map((item) => {
+                const isLocked = !item.free && userPlan === 'free';
+                return (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      isActive={currentTab === item.id}
+                      onClick={() => isLocked ? onTabChange('pricing') : onTabChange(item.id)}
+                      tooltip={item.label}
+                      className={`h-11 px-4 transition-all hover:bg-primary/5 active:scale-95 ${isLocked ? 'opacity-60' : ''}`}
+                    >
+                      <item.icon className={`h-5 w-5 ${currentTab === item.id ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className={`flex-1 font-bold ${currentTab === item.id ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        {item.label}
+                      </span>
+                      {isLocked && (
+                        <Lock className="h-3 w-3 text-muted-foreground/50 group-data-[collapsible=icon]:hidden" />
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -95,7 +113,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
                 {user.email?.split('@')[0] || 'Member'}
               </span>
               <span className="truncate text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-                Active Member
+                {userPlan === 'free' ? 'Standard Plan' : `${userPlan} Member`}
               </span>
             </div>
             <SidebarMenuButton size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive group-data-[collapsible=icon]:hidden" onClick={() => auth.signOut()}>

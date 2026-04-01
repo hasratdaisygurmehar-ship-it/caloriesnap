@@ -27,6 +27,12 @@
         "dailyFatGoal": {
           "type": "number",
           "description": "Daily fat target in grams."
+        },
+        "plan": {
+          "type": "string",
+          "description": "The subscription plan level of the user.",
+          "enum": ["free", "pro", "elite"],
+          "default": "free"
         }
       },
       "required": [
