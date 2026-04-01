@@ -1,0 +1,10 @@
+{
+  "placeholderImages": [
+    {
+      "id": "calculator-hero",
+      "description": "A sleek modern calculator on a clean desk",
+      "imageUrl": "https://picsum.photos/seed/calc1/800/600",
+      "imageHint": "modern calculator"
+    }
+  ]
+}
