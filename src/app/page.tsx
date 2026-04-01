@@ -9,7 +9,7 @@ import { AuthScreen } from '@/components/auth/auth-screen';
 import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
 import { useUser, useAuth, FirebaseClientProvider } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { Zap, ChevronLeft, BarChart3, Settings } from 'lucide-react';
+import { Zap, ChevronLeft, Settings } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
@@ -79,16 +79,6 @@ function CalorieSnapContent() {
               <h2 className="text-2xl font-black text-primary">Your History</h2>
             </div>
             <MealHistory onMealSelect={handleHistorySelect} />
-          </div>
-        );
-      case 'stats':
-        return (
-          <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4">
-            <div className="p-6 bg-primary/5 rounded-full">
-              <BarChart3 className="w-12 h-12 text-primary/40" />
-            </div>
-            <h2 className="text-xl font-bold">Nutrition Analytics</h2>
-            <p className="text-muted-foreground max-w-xs">Weekly trends and nutritional charts are coming soon to help you track progress.</p>
           </div>
         );
       default:

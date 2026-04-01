@@ -4,7 +4,6 @@ import * as React from 'react';
 import { 
   Camera, 
   History, 
-  BarChart3, 
   Utensils,
   LogOut,
   LogIn
@@ -38,7 +37,6 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
   const menuItems = [
     { id: 'scan', label: 'Meal Scanner', icon: Camera },
     { id: 'history', label: 'Recent History', icon: History },
-    { id: 'stats', label: 'Nutrient Stats', icon: BarChart3 },
   ];
 
   const handleAuthAction = () => {
