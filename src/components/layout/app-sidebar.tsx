@@ -5,8 +5,6 @@ import {
   Camera, 
   History, 
   BarChart3, 
-  Settings, 
-  User,
   Utensils,
   LogOut,
   LogIn
@@ -43,11 +41,6 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
     { id: 'stats', label: 'Nutrient Stats', icon: BarChart3 },
   ];
 
-  const secondaryItems = [
-    { id: 'profile', label: 'Profile', icon: User },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ];
-
   const handleAuthAction = () => {
     auth.signOut();
   };
@@ -82,31 +75,6 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
                   >
                     <item.icon className={`h-5 w-5 ${currentTab === item.id ? 'text-primary' : 'text-muted-foreground'}`} />
                     <span className={`font-bold ${currentTab === item.id ? 'text-foreground' : 'text-muted-foreground'}`}>
-                      {item.label}
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground/50">
-            Account
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {secondaryItems.map((item) => (
-                <SidebarMenuItem key={item.id}>
-                  <SidebarMenuButton
-                    isActive={currentTab === item.id}
-                    onClick={() => onTabChange(item.id)}
-                    tooltip={item.label}
-                    className="h-11 px-4 transition-all hover:bg-primary/5 active:scale-95"
-                  >
-                    <item.icon className="h-5 w-5 text-muted-foreground" />
-                    <span className="font-bold text-muted-foreground">
                       {item.label}
                     </span>
                   </SidebarMenuButton>
