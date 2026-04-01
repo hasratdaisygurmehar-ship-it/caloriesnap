@@ -117,7 +117,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.02] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/20' : 'bg-white/80 backdrop-blur-sm'}`}
+              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/20' : 'bg-white/80 backdrop-blur-sm'}`}
             >
               {plan.popular && (
                 <div className="absolute top-6 right-6">
@@ -143,16 +143,23 @@ export function Pricing() {
                   <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 5 seconds</span>
                 </div>
 
-                {plan.showImage && qrImage && (
-                  <div className="relative aspect-square w-full max-w-[150px] mx-auto overflow-hidden rounded-2xl border-4 border-primary/20 bg-white p-2">
-                    <Image 
-                      src={qrImage.imageUrl} 
-                      alt={qrImage.description} 
-                      width={150} 
-                      height={150} 
-                      className="object-contain"
-                      data-ai-hint={qrImage.imageHint}
-                    />
+                {plan.showImage && (
+                  <div className="my-8 p-6 bg-white rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4 transition-all hover:border-primary/40">
+                    {qrImage ? (
+                      <div className="relative aspect-square w-full max-w-[200px] overflow-hidden rounded-xl">
+                        <Image 
+                          src={qrImage.imageUrl} 
+                          alt={qrImage.description} 
+                          width={200} 
+                          height={200} 
+                          className="object-contain"
+                          data-ai-hint={qrImage.imageHint}
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-[200px] h-[200px] bg-muted animate-pulse rounded-xl" />
+                    )}
+                    <span className="text-[10px] font-black uppercase tracking-widest text-primary/60">Scan to Upgrade</span>
                   </div>
                 )}
 
