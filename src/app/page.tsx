@@ -17,7 +17,6 @@ import { Toaster } from '@/components/ui/toaster';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { isAfter } from 'date-fns';
 
 export default function CalorieSnapApp() {
   return (
@@ -44,13 +43,14 @@ function CalorieSnapContent() {
   }, [db, user]);
   const { data: profile } = useDoc(profileRef);
 
-  // 30-day Subscription Expiry Logic
+  // Subscription Expiry Logic (Now supports short durations like 5s)
   useEffect(() => {
     if (profile?.plan && profile.plan !== 'free' && profile.planExpiry) {
       const expiryDate = new Date(profile.planExpiry);
       const now = new Date();
+      const diff = expiryDate.getTime() - now.getTime();
       
-      if (isAfter(now, expiryDate)) {
+      const revertPlan = () => {
         if (db && user) {
           const userRef = doc(db, 'users', user.uid);
           setDocumentNonBlocking(userRef, { plan: 'free' }, { merge: true });
@@ -59,6 +59,13 @@ function CalorieSnapContent() {
             description: "Your subscription period has ended. Plan reverted to Free.",
           });
         }
+      };
+
+      if (diff <= 0) {
+        revertPlan();
+      } else {
+        const timer = setTimeout(revertPlan, diff);
+        return () => clearTimeout(timer);
       }
     }
   }, [profile?.plan, profile?.planExpiry, db, user, toast]);

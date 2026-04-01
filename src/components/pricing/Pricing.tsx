@@ -9,7 +9,6 @@ import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle } from 'lucid
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { addDays } from 'date-fns';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -43,8 +42,8 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry to 30 days from now
-    const expiryDate = addDays(new Date(), 30).toISOString();
+    // Set expiry to 5 seconds from now for testing
+    const expiryDate = new Date(Date.now() + 5000).toISOString();
     
     setDocumentNonBlocking(userRef, { 
       plan: planId,
@@ -54,7 +53,7 @@ export function Pricing() {
     setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 30 days.`,
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 5 seconds.`,
     });
   };
 
@@ -80,7 +79,7 @@ export function Pricing() {
         'Unlimited AI Meal Scans',
         'Itemized food breakdown',
         'Full History access',
-        '30-Day Subscription'
+        '5-Second Subscription'
       ],
       id: 'pro',
       popular: true,
@@ -95,7 +94,7 @@ export function Pricing() {
         'Priority QR Processing',
         'Exclusive QR History',
         'Enhanced Dashboard Stats',
-        '30-Day Subscription'
+        '5-Second Subscription'
       ],
       id: 'qr_pro',
       icon: QrCode,
@@ -141,7 +140,7 @@ export function Pricing() {
               <CardContent className="space-y-6">
                 <div className="flex items-baseline gap-1">
                   <span className="text-5xl font-black">{plan.price}</span>
-                  <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 30 days</span>
+                  <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 5 seconds</span>
                 </div>
 
                 {plan.showImage && qrImage && (
@@ -209,7 +208,6 @@ export function Pricing() {
           );
         })}
 
-        {/* Empty Box / Placeholder */}
         <Card className="border-2 border-dashed border-muted-foreground/20 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-50">
           <PlusCircle className="w-12 h-12 text-muted-foreground/30 mb-4" />
           <h3 className="text-xl font-black text-muted-foreground/60 uppercase tracking-widest">More Coming Soon</h3>
