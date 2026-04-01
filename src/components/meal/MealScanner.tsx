@@ -2,13 +2,12 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Camera, RefreshCw, Zap, Save, Loader2 } from 'lucide-react';
+import { Camera, RefreshCw, Zap, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Card, CardContent } from '@/components/ui/card';
 import { analyzeMeal, type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
 import { toast } from '@/hooks/use-toast';
-import { useFirestore, useUser, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
 interface MealScannerProps {
@@ -18,6 +17,7 @@ interface MealScannerProps {
 export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -56,6 +56,17 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
     }
   };
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCapturedPhoto(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAnalyze = async () => {
     if (!capturedPhoto) return;
     setIsAnalyzing(true);
@@ -65,17 +76,18 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
       if (user && db) {
         // Save to Firestore
         const mealEntryRef = doc(collection(db, 'users', user.uid, 'mealEntries'));
-        const summaryRef = doc(collection(db, 'users', user.uid, 'mealEntries', mealEntryRef.id, 'mealNutrientSummaries'));
+        const summaryRef = doc(collection(db, 'users', user.uid, 'mealEntries', mealEntryRef.id, 'mealNutrientSummaries'), 'summary');
         
         const mealEntryData = {
           userId: user.uid,
           captureTimestamp: new Date().toISOString(),
           mealName: result.mealName,
-          imageUrl: capturedPhoto, // In a real app, upload to storage first
+          imageUrl: capturedPhoto,
           mealNutrientSummaryId: summaryRef.id,
         };
 
         const summaryData = {
+          id: summaryRef.id,
           mealEntryId: mealEntryRef.id,
           totalCalories: result.nutrients.totalCalories,
           totalProteinGrams: result.nutrients.totalProteinGrams,
@@ -112,6 +124,9 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
 
   const resetScanner = () => {
     setCapturedPhoto(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   return (
@@ -132,26 +147,43 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
       </div>
 
       <canvas ref={canvasRef} className="hidden" />
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        className="hidden" 
+        accept="image/*" 
+        onChange={handleFileChange} 
+      />
 
-      {hasCameraPermission === false && (
+      {hasCameraPermission === false && !capturedPhoto && (
         <Alert variant="destructive" className="max-w-md mx-auto">
           <AlertTitle>Camera Access Denied</AlertTitle>
           <AlertDescription>
-            Please enable camera permissions in your browser settings to scan your meal.
+            You can still analyze a meal by uploading a photo from your gallery using the icon below.
           </AlertDescription>
         </Alert>
       )}
 
       <div className="flex justify-center gap-4">
         {!capturedPhoto ? (
-          <Button 
-            size="lg" 
-            className="rounded-full h-16 w-16 shadow-lg" 
-            onClick={capturePhoto}
-            disabled={hasCameraPermission === false}
-          >
-            <Camera className="w-8 h-8" />
-          </Button>
+          <div className="flex gap-4">
+            <Button 
+              variant="outline"
+              size="lg" 
+              className="rounded-full h-16 w-16 shadow-lg border-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5" 
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <ImageIcon className="w-8 h-8 text-primary" />
+            </Button>
+            <Button 
+              size="lg" 
+              className="rounded-full h-16 w-16 shadow-lg" 
+              onClick={capturePhoto}
+              disabled={hasCameraPermission === false}
+            >
+              <Camera className="w-8 h-8" />
+            </Button>
+          </div>
         ) : (
           <div className="flex gap-4">
             <Button 
