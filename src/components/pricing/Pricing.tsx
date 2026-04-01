@@ -34,7 +34,7 @@ export function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$1 (Rupees)',
+      price: '$1 (92Rs)',
       description: 'Unlock the power of AI scanning.',
       features: [
         'Everything in Free',
