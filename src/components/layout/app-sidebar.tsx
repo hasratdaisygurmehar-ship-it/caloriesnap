@@ -6,7 +6,8 @@ import {
   History, 
   Utensils,
   LogOut,
-  LayoutDashboard
+  LayoutDashboard,
+  CreditCard
 } from 'lucide-react';
 
 import {
@@ -37,6 +38,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'scan', label: 'Meal Scanner', icon: Camera },
     { id: 'history', label: 'Recent History', icon: History },
+    { id: 'pricing', label: 'Plans & Pricing', icon: CreditCard },
   ];
 
   return (

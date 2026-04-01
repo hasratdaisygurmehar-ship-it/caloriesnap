@@ -5,6 +5,7 @@ import { MealScanner } from '@/components/meal/MealScanner';
 import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
 import { MealHistory } from '@/components/meal/MealHistory';
 import { DailyDashboard } from '@/components/meal/DailyDashboard';
+import { Pricing } from '@/components/pricing/Pricing';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { AuthScreen } from '@/components/auth/auth-screen';
 import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
@@ -81,6 +82,8 @@ function CalorieSnapContent() {
             <MealHistory onMealSelect={handleHistorySelect} />
           </div>
         );
+      case 'pricing':
+        return <Pricing />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
@@ -102,7 +105,7 @@ function CalorieSnapContent() {
           <div className="h-4 w-px bg-border" />
           <div className="flex flex-1 items-center justify-between">
             <h1 className="text-lg font-black tracking-tight text-primary sm:text-xl capitalize">
-              {activeTab === 'scan' ? 'CalorieSnap' : activeTab}
+              {activeTab === 'pricing' ? 'Upgrade' : (activeTab === 'scan' ? 'CalorieSnap' : activeTab)}
             </h1>
           </div>
         </header>
