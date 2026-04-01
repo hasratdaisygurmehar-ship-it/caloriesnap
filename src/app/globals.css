@@ -1,50 +1,51 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 216 20% 96%;
-    --foreground: 210 60% 15%;
+    --background: 130 20% 98%;
+    --foreground: 130 60% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 210 60% 15%;
+    --card-foreground: 130 60% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 210 60% 15%;
-    --primary: 210 60% 40%;
+    --popover-foreground: 130 60% 10%;
+    --primary: 142 76% 36%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 20% 90%;
-    --secondary-foreground: 210 60% 20%;
-    --muted: 210 10% 85%;
-    --muted-foreground: 210 20% 40%;
-    --accent: 180 75% 56%;
-    --accent-foreground: 210 60% 15%;
+    --secondary: 142 20% 90%;
+    --secondary-foreground: 142 60% 20%;
+    --muted: 142 10% 85%;
+    --muted-foreground: 142 20% 40%;
+    --accent: 35 92% 58%;
+    --accent-foreground: 35 10% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 210 20% 88%;
-    --input: 210 20% 88%;
-    --ring: 210 60% 40%;
-    --radius: 1rem;
+    --border: 142 20% 88%;
+    --input: 142 20% 88%;
+    --ring: 142 76% 36%;
+    --radius: 1.25rem;
   }
   .dark {
-    --background: 210 60% 10%;
-    --foreground: 210 20% 98%;
-    --card: 210 60% 12%;
-    --card-foreground: 210 20% 98%;
-    --popover: 210 60% 12%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 210 60% 50%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 210 30% 20%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 210 30% 25%;
-    --muted-foreground: 210 20% 70%;
-    --accent: 180 75% 56%;
-    --accent-foreground: 210 60% 10%;
+    --background: 130 60% 5%;
+    --foreground: 130 20% 98%;
+    --card: 130 60% 8%;
+    --card-foreground: 130 20% 98%;
+    --popover: 130 60% 8%;
+    --popover-foreground: 130 20% 98%;
+    --primary: 142 76% 45%;
+    --primary-foreground: 130 20% 98%;
+    --secondary: 130 30% 15%;
+    --secondary-foreground: 130 20% 98%;
+    --muted: 130 30% 20%;
+    --muted-foreground: 130 20% 70%;
+    --accent: 35 92% 58%;
+    --accent-foreground: 130 60% 5%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 210 30% 20%;
-    --input: 210 30% 20%;
-    --ring: 210 60% 50%;
+    --border: 130 30% 15%;
+    --input: 130 30% 15%;
+    --ring: 142 76% 45%;
   }
 }
 
@@ -55,9 +56,4 @@
   body {
     @apply bg-background text-foreground font-body;
   }
-}
-
-.calc-btn-active:active {
-  transform: scale(0.95);
-  transition: transform 0.1s;
 }

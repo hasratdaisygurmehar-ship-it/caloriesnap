@@ -1,24 +1,91 @@
-import { Calculator } from '@/components/calculator/Calculator';
 
-export default function Home() {
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { MealScanner } from '@/components/meal/MealScanner';
+import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
+import { MealHistory } from '@/components/meal/MealHistory';
+import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
+import { useUser, useAuth, initiateAnonymousSignIn, FirebaseClientProvider } from '@/firebase';
+import { Button } from '@/components/ui/button';
+import { Camera, Utensils, Zap, ChevronLeft } from 'lucide-react';
+import { Toaster } from '@/components/ui/toaster';
+
+export default function CalorieSnapApp() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-background to-secondary/30">
-      <div className="w-full max-w-4xl flex flex-col items-center gap-12">
-        <div className="text-center space-y-4">
-          <h1 className="text-5xl font-extrabold text-primary tracking-tight font-headline">
-            CalcQuick
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-md mx-auto font-medium">
-            Perform complex calculations with simplicity and style. Designed for precision.
-          </p>
-        </div>
-        
-        <div className="w-full flex justify-center items-center">
-          <Calculator />
-        </div>
+    <FirebaseClientProvider>
+      <CalorieSnapContent />
+      <Toaster />
+    </FirebaseClientProvider>
+  );
+}
 
-        <footer className="mt-8 text-muted-foreground/60 text-sm font-medium">
-          Built with precision • {new Date().getFullYear()}
+function CalorieSnapContent() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const [analysis, setAnalysis] = useState<AnalyzeMealOutput | null>(null);
+  const [view, setView] = useState<'scan' | 'result'>('scan');
+
+  useEffect(() => {
+    if (!isUserLoading && !user && auth) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
+
+  const handleAnalysisComplete = (data: AnalyzeMealOutput) => {
+    setAnalysis(data);
+    setView('result');
+  };
+
+  const backToScan = () => {
+    setView('scan');
+    setAnalysis(null);
+  };
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Zap className="w-12 h-12 text-primary animate-pulse" />
+      </div>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background p-4 sm:p-8">
+      <div className="max-w-md mx-auto space-y-8">
+        {/* Header */}
+        <header className="flex flex-col items-center gap-2 text-center">
+          <div className="bg-primary text-primary-foreground p-3 rounded-2xl shadow-lg">
+            <Utensils className="w-8 h-8" />
+          </div>
+          <h1 className="text-3xl font-black tracking-tight text-primary">CalorieSnap</h1>
+          <p className="text-muted-foreground font-medium">Smart nutrition, instantly.</p>
+        </header>
+
+        {view === 'scan' ? (
+          <div className="space-y-10">
+            <section className="space-y-4">
+              <MealScanner onAnalysisComplete={handleAnalysisComplete} />
+            </section>
+            
+            <section className="pt-4">
+              <MealHistory />
+            </section>
+          </div>
+        ) : (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <Button variant="ghost" onClick={backToScan} className="rounded-full">
+              <ChevronLeft className="mr-1 w-4 h-4" /> Back to Scanner
+            </Button>
+            {analysis && <NutrientDisplay analysis={analysis} />}
+            <Button className="w-full rounded-2xl h-14 font-bold text-lg shadow-lg" onClick={backToScan}>
+              Scan Another Meal
+            </Button>
+          </div>
+        )}
+
+        <footer className="text-center text-xs text-muted-foreground/60 py-8">
+          AI-generated estimates • Always consult a professional
         </footer>
       </div>
     </main>

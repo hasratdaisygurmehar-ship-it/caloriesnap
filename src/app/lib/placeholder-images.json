@@ -1,10 +1,17 @@
+
 {
   "placeholderImages": [
     {
-      "id": "calculator-hero",
-      "description": "A sleek modern calculator on a clean desk",
-      "imageUrl": "https://picsum.photos/seed/calc1/800/600",
-      "imageHint": "modern calculator"
+      "id": "app-logo",
+      "description": "A vibrant healthy meal icon",
+      "imageUrl": "https://picsum.photos/seed/food1/200/200",
+      "imageHint": "healthy food icon"
+    },
+    {
+      "id": "hero-meal",
+      "description": "A delicious colorful salad",
+      "imageUrl": "https://picsum.photos/seed/food2/800/600",
+      "imageHint": "healthy salad"
     }
   ]
 }
