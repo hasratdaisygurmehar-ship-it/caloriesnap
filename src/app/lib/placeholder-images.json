@@ -15,8 +15,8 @@
     },
     {
       "id": "qr-pro-preview",
-      "description": "A sample QR code for the Pro plan",
-      "imageUrl": "https://picsum.photos/seed/qr123/400/400",
+      "description": "Scan to upgrade to QR Pro",
+      "imageUrl": "https://freeimage.host/i/B9pZsTu",
       "imageHint": "qr code"
     }
   ]
