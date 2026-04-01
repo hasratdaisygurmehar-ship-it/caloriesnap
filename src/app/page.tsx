@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MealScanner } from '@/components/meal/MealScanner';
 import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
 import { MealHistory } from '@/components/meal/MealHistory';
@@ -9,11 +9,13 @@ import { Pricing } from '@/components/pricing/Pricing';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { AuthScreen } from '@/components/auth/auth-screen';
 import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
-import { useUser, useAuth, FirebaseClientProvider } from '@/firebase';
+import { useUser, useAuth, FirebaseClientProvider, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Zap, ChevronLeft, Settings } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CalorieSnapApp() {
   return (
@@ -27,9 +29,35 @@ export default function CalorieSnapApp() {
 function CalorieSnapContent() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const db = useFirestore();
+  const { toast } = useToast();
   const [analysis, setAnalysis] = useState<AnalyzeMealOutput | null>(null);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [view, setView] = useState<'main' | 'result'>('main');
+
+  // Fetch user profile for plan status
+  const profileRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+  const { data: profile } = useDoc(profileRef);
+
+  // 5-second Pro Plan Expiry Logic
+  useEffect(() => {
+    if (profile?.plan === 'pro') {
+      const timer = setTimeout(() => {
+        if (db && user) {
+          const userRef = doc(db, 'users', user.uid);
+          setDocumentNonBlocking(userRef, { plan: 'free' }, { merge: true });
+          toast({
+            title: "Pro Plan Expired",
+            description: "Your 5-second access has ended. Plan reverted to Free.",
+          });
+        }
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [profile?.plan, db, user, toast]);
 
   const handleAnalysisComplete = (data: AnalyzeMealOutput) => {
     setAnalysis(data);
