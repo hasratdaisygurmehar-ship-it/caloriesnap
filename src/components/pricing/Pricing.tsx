@@ -10,6 +10,8 @@ import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking 
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { addDays } from 'date-fns';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function Pricing() {
   const { user } = useUser();
@@ -24,6 +26,8 @@ export function Pricing() {
 
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
+
+  const qrImage = PlaceHolderImages.find(img => img.id === 'qr-pro-preview');
 
   const handleStartPayment = (planId: string) => {
     window.open('https://paypal.me/daisyhasratlove', '_blank');
@@ -94,7 +98,8 @@ export function Pricing() {
         '30-Day Subscription'
       ],
       id: 'qr_pro',
-      icon: QrCode
+      icon: QrCode,
+      showImage: true
     }
   ];
 
@@ -138,6 +143,20 @@ export function Pricing() {
                   <span className="text-5xl font-black">{plan.price}</span>
                   <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 30 days</span>
                 </div>
+
+                {plan.showImage && qrImage && (
+                  <div className="relative aspect-square w-full max-w-[150px] mx-auto overflow-hidden rounded-2xl border-4 border-primary/20 bg-white p-2">
+                    <Image 
+                      src={qrImage.imageUrl} 
+                      alt={qrImage.description} 
+                      width={150} 
+                      height={150} 
+                      className="object-contain"
+                      data-ai-hint={qrImage.imageHint}
+                    />
+                  </div>
+                )}
+
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-center gap-3 text-sm font-bold">

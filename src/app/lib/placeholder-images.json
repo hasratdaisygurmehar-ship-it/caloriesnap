@@ -12,6 +12,12 @@
       "description": "A delicious colorful salad",
       "imageUrl": "https://picsum.photos/seed/food2/800/600",
       "imageHint": "healthy salad"
+    },
+    {
+      "id": "qr-pro-preview",
+      "description": "A sample QR code for the Pro plan",
+      "imageUrl": "https://picsum.photos/seed/qr123/400/400",
+      "imageHint": "qr code"
     }
   ]
 }
