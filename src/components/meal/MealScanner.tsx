@@ -97,6 +97,9 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
           sugarGrams: result.nutrients.sugarGrams || 0,
           sodiumMilligrams: result.nutrients.sodiumMilligrams || 0,
           analysisConfidence: result.confidence,
+          // Storing itemized breakdown and reasoning for history recall
+          items: result.items,
+          reasoning: result.reasoning
         };
 
         setDocumentNonBlocking(mealEntryRef, mealEntryData, { merge: true });

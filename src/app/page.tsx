@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -39,6 +40,11 @@ function CalorieSnapContent() {
     setView('result');
   };
 
+  const handleHistorySelect = (data: AnalyzeMealOutput) => {
+    setAnalysis(data);
+    setView('result');
+  };
+
   const backToMain = () => {
     setView('main');
     setAnalysis(null);
@@ -61,7 +67,7 @@ function CalorieSnapContent() {
               <MealScanner onAnalysisComplete={handleAnalysisComplete} />
             </section>
             <section className="pt-4">
-              <MealHistory />
+              <MealHistory onMealSelect={handleHistorySelect} />
             </section>
           </div>
         );
@@ -74,7 +80,7 @@ function CalorieSnapContent() {
               </div>
               <h2 className="text-2xl font-black text-primary">Your History</h2>
             </div>
-            <MealHistory />
+            <MealHistory onMealSelect={handleHistorySelect} />
           </div>
         );
       case 'stats':

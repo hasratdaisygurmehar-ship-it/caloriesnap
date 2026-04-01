@@ -83,7 +83,7 @@ export const NutrientDisplay: React.FC<NutrientDisplayProps> = ({ analysis }) =>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <span>C: {item.carbs}g</span>
+                    <span>C: {item.carbohydrates}g</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
