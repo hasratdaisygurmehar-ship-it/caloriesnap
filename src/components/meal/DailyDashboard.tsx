@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { Loader2, Flame, Settings2, Trophy } from 'lucide-react';
+import { Loader2, Flame, Settings2 } from 'lucide-react';
 import { format, isToday } from 'date-fns';
 
 export const DailyDashboard: React.FC = () => {
@@ -125,8 +125,9 @@ export const DailyDashboard: React.FC = () => {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline" size="icon" className="rounded-2xl h-12 w-12 bg-white/50 backdrop-blur-sm shadow-sm border-none">
-              <Settings2 className="w-5 h-5 text-muted-foreground" />
+            <Button variant="outline" className="rounded-2xl h-12 px-4 bg-white/50 backdrop-blur-sm shadow-sm border-none flex items-center gap-2">
+              <Settings2 className="w-4 h-4 text-muted-foreground" />
+              <span className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Set Daily Goal</span>
             </Button>
           </DialogTrigger>
           <DialogContent className="rounded-[2rem] sm:max-w-[425px]">
