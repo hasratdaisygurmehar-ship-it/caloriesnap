@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MealScanner } from '@/components/meal/MealScanner';
 import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
 import { MealHistory } from '@/components/meal/MealHistory';
@@ -44,7 +44,6 @@ function CalorieSnapContent() {
     setAnalysis(null);
   };
 
-  // While checking user session
   if (isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -53,7 +52,6 @@ function CalorieSnapContent() {
     );
   }
 
-  // If not logged in at all (not even as guest)
   if (!user) {
     return <AuthScreen />;
   }

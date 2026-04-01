@@ -49,12 +49,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
   ];
 
   const handleAuthAction = () => {
-    if (user?.isAnonymous) {
-      // In this prototype, we'll just sign out to show the auth screen again
-      auth.signOut();
-    } else {
-      auth.signOut();
-    }
+    auth.signOut();
   };
 
   return (
