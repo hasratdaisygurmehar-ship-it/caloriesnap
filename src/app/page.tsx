@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,10 +5,11 @@ import { MealScanner } from '@/components/meal/MealScanner';
 import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
 import { MealHistory } from '@/components/meal/MealHistory';
 import { AppSidebar } from '@/components/layout/app-sidebar';
+import { AuthScreen } from '@/components/auth/auth-screen';
 import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
-import { useUser, useAuth, initiateAnonymousSignIn, FirebaseClientProvider } from '@/firebase';
+import { useUser, useAuth, FirebaseClientProvider } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { Zap, ChevronLeft, SidebarTrigger as TriggerIcon, BarChart3, Settings } from 'lucide-react';
+import { Zap, ChevronLeft, BarChart3, Settings } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
@@ -29,12 +29,6 @@ function CalorieSnapContent() {
   const [activeTab, setActiveTab] = useState('scan');
   const [view, setView] = useState<'main' | 'result'>('main');
 
-  useEffect(() => {
-    if (!isUserLoading && !user && auth) {
-      initiateAnonymousSignIn(auth);
-    }
-  }, [user, isUserLoading, auth]);
-
   const handleAnalysisComplete = (data: AnalyzeMealOutput) => {
     setAnalysis(data);
     setView('result');
@@ -50,12 +44,18 @@ function CalorieSnapContent() {
     setAnalysis(null);
   };
 
+  // While checking user session
   if (isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Zap className="w-12 h-12 text-primary animate-pulse" />
       </div>
     );
+  }
+
+  // If not logged in at all (not even as guest)
+  if (!user) {
+    return <AuthScreen />;
   }
 
   const renderTabContent = () => {
@@ -105,7 +105,7 @@ function CalorieSnapContent() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="flex min-h-screen w-full bg-background animate-in fade-in duration-500">
       <AppSidebar currentTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setView('main'); }} />
       
       <SidebarInset className="flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-background to-background">

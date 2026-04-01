@@ -8,7 +8,8 @@ import {
   Settings, 
   User,
   Utensils,
-  LogOut
+  LogOut,
+  LogIn
 } from 'lucide-react';
 
 import {
@@ -25,6 +26,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useUser, useAuth } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 
 interface AppSidebarProps {
   currentTab: string;
@@ -45,6 +47,15 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
+
+  const handleAuthAction = () => {
+    if (user?.isAnonymous) {
+      // In this prototype, we'll just sign out to show the auth screen again
+      auth.signOut();
+    } else {
+      auth.signOut();
+    }
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border/50 bg-white/50 backdrop-blur-xl">
@@ -112,25 +123,38 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
       </SidebarContent>
 
       <SidebarFooter className="p-4">
-        <div className="flex items-center gap-3 rounded-2xl bg-muted/30 p-3 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent">
-          <Avatar className="h-9 w-9 border-2 border-white shadow-sm transition-transform hover:scale-105">
-            <AvatarImage src={user?.photoURL || ''} />
-            <AvatarFallback className="bg-primary/10 text-primary font-bold">
-              {user?.displayName?.[0] || 'U'}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-1 flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-sm font-bold text-foreground">
-              {user?.displayName || 'User Session'}
-            </span>
-            <span className="truncate text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-              {user?.isAnonymous ? 'Guest Mode' : 'Authenticated'}
-            </span>
+        {user?.isAnonymous ? (
+          <div className="flex flex-col gap-2 group-data-[collapsible=icon]:p-0">
+             <Button 
+                variant="outline" 
+                className="w-full rounded-xl font-bold border-primary/20 text-primary hover:bg-primary/5 group-data-[collapsible=icon]:p-0"
+                onClick={handleAuthAction}
+              >
+                <LogIn className="h-4 w-4 mr-2 group-data-[collapsible=icon]:mr-0" />
+                <span className="group-data-[collapsible=icon]:hidden">Login</span>
+              </Button>
           </div>
-          <SidebarMenuButton size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive group-data-[collapsible=icon]:hidden" onClick={() => auth.signOut()}>
-            <LogOut className="h-4 w-4" />
-          </SidebarMenuButton>
-        </div>
+        ) : (
+          <div className="flex items-center gap-3 rounded-2xl bg-muted/30 p-3 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent">
+            <Avatar className="h-9 w-9 border-2 border-white shadow-sm transition-transform hover:scale-105">
+              <AvatarImage src={user?.photoURL || ''} />
+              <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                {user?.email?.[0]?.toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-1 flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
+              <span className="truncate text-sm font-bold text-foreground">
+                {user?.email?.split('@')[0] || 'Member'}
+              </span>
+              <span className="truncate text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                Full Member
+              </span>
+            </div>
+            <SidebarMenuButton size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive group-data-[collapsible=icon]:hidden" onClick={() => auth.signOut()}>
+              <LogOut className="h-4 w-4" />
+            </SidebarMenuButton>
+          </div>
+        )}
       </SidebarFooter>
     </Sidebar>
   );
