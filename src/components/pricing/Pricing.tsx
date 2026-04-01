@@ -13,8 +13,14 @@ export function Pricing() {
   const db = useFirestore();
 
   const handleUpgrade = (plan: string) => {
+    if (plan === 'Pro') {
+      // Open the PayPal payment link in a new tab
+      window.open('https://paypal.me/daisyhasratlove', '_blank');
+    }
+    
     if (!user || !db) return;
     const userRef = doc(db, 'users', user.uid);
+    // Optimistically update the user's plan in the database
     setDocumentNonBlocking(userRef, { plan: plan.toLowerCase() }, { merge: true });
   };
 
@@ -109,7 +115,7 @@ export function Pricing() {
       </div>
 
       <p className="text-center text-[10px] text-muted-foreground/40 font-bold uppercase tracking-[0.3em]">
-        Secure Payments • Cancel Anytime
+        Secure Payments via PayPal • Cancel Anytime
       </p>
     </div>
   );
