@@ -1,15 +1,16 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { MealScanner } from '@/components/meal/MealScanner';
 import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
 import { MealHistory } from '@/components/meal/MealHistory';
+import { AppSidebar } from '@/components/layout/app-sidebar';
 import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
 import { useUser, useAuth, initiateAnonymousSignIn, FirebaseClientProvider } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { Camera, Utensils, Zap, ChevronLeft } from 'lucide-react';
+import { Zap, ChevronLeft, SidebarTrigger as TriggerIcon, BarChart3, Settings } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
+import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function CalorieSnapApp() {
   return (
@@ -24,7 +25,8 @@ function CalorieSnapContent() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const [analysis, setAnalysis] = useState<AnalyzeMealOutput | null>(null);
-  const [view, setView] = useState<'scan' | 'result'>('scan');
+  const [activeTab, setActiveTab] = useState('scan');
+  const [view, setView] = useState<'main' | 'result'>('main');
 
   useEffect(() => {
     if (!isUserLoading && !user && auth) {
@@ -37,8 +39,8 @@ function CalorieSnapContent() {
     setView('result');
   };
 
-  const backToScan = () => {
-    setView('scan');
+  const backToMain = () => {
+    setView('main');
     setAnalysis(null);
   };
 
@@ -50,44 +52,91 @@ function CalorieSnapContent() {
     );
   }
 
-  return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background p-4 sm:p-8">
-      <div className="max-w-md mx-auto space-y-8">
-        {/* Header */}
-        <header className="flex flex-col items-center gap-2 text-center">
-          <div className="bg-primary text-primary-foreground p-3 rounded-2xl shadow-lg">
-            <Utensils className="w-8 h-8" />
-          </div>
-          <h1 className="text-3xl font-black tracking-tight text-primary">CalorieSnap</h1>
-          <p className="text-muted-foreground font-medium">Smart nutrition, instantly.</p>
-        </header>
-
-        {view === 'scan' ? (
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'scan':
+        return (
           <div className="space-y-10">
             <section className="space-y-4">
               <MealScanner onAnalysisComplete={handleAnalysisComplete} />
             </section>
-            
             <section className="pt-4">
               <MealHistory />
             </section>
           </div>
-        ) : (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <Button variant="ghost" onClick={backToScan} className="rounded-full">
-              <ChevronLeft className="mr-1 w-4 h-4" /> Back to Scanner
-            </Button>
-            {analysis && <NutrientDisplay analysis={analysis} />}
-            <Button className="w-full rounded-2xl h-14 font-bold text-lg shadow-lg" onClick={backToScan}>
-              Scan Another Meal
-            </Button>
+        );
+      case 'history':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 border-b pb-4">
+              <div className="p-2 bg-primary/10 rounded-xl">
+                <Zap className="w-5 h-5 text-primary" />
+              </div>
+              <h2 className="text-2xl font-black text-primary">Your History</h2>
+            </div>
+            <MealHistory />
           </div>
-        )}
+        );
+      case 'stats':
+        return (
+          <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4">
+            <div className="p-6 bg-primary/5 rounded-full">
+              <BarChart3 className="w-12 h-12 text-primary/40" />
+            </div>
+            <h2 className="text-xl font-bold">Nutrition Analytics</h2>
+            <p className="text-muted-foreground max-w-xs">Weekly trends and nutritional charts are coming soon to help you track progress.</p>
+          </div>
+        );
+      default:
+        return (
+          <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
+            <Settings className="w-12 h-12 text-muted-foreground/20 mb-4" />
+            <h2 className="text-xl font-bold">Coming Soon</h2>
+            <p className="text-muted-foreground">This feature is currently under development.</p>
+          </div>
+        );
+    }
+  };
 
-        <footer className="text-center text-xs text-muted-foreground/60 py-8">
-          AI-generated estimates • Always consult a professional
+  return (
+    <div className="flex min-h-screen w-full bg-background">
+      <AppSidebar currentTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setView('main'); }} />
+      
+      <SidebarInset className="flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-background to-background">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/60 px-4 backdrop-blur-md sm:px-8">
+          <SidebarTrigger className="-ml-1" />
+          <div className="h-4 w-px bg-border" />
+          <div className="flex flex-1 items-center justify-between">
+            <h1 className="text-lg font-black tracking-tight text-primary sm:text-xl capitalize">
+              {activeTab === 'scan' ? 'CalorieSnap' : activeTab}
+            </h1>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-8">
+          <div className="max-w-xl mx-auto">
+            {view === 'main' ? (
+              <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                {renderTabContent()}
+              </div>
+            ) : (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <Button variant="ghost" onClick={backToMain} className="rounded-full hover:bg-primary/5">
+                  <ChevronLeft className="mr-1 w-4 h-4" /> Back to Scanner
+                </Button>
+                {analysis && <NutrientDisplay analysis={analysis} />}
+                <Button className="w-full rounded-2xl h-14 font-bold text-lg shadow-lg shadow-primary/20" onClick={backToMain}>
+                  Done
+                </Button>
+              </div>
+            )}
+          </div>
+        </main>
+
+        <footer className="text-center text-[10px] text-muted-foreground/40 py-8 uppercase tracking-widest font-bold">
+          AI Analysis Powered • Precision Nutrition
         </footer>
-      </div>
-    </main>
+      </SidebarInset>
+    </div>
   );
 }
