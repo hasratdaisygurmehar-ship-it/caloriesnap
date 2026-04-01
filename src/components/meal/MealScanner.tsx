@@ -74,11 +74,12 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
       const result = await analyzeMeal({ photoDataUri: capturedPhoto });
       
       if (user && db) {
-        // Save to Firestore
+        // Save to Firestore securely under /users/{userId}/mealEntries
         const mealEntryRef = doc(collection(db, 'users', user.uid, 'mealEntries'));
         const summaryRef = doc(collection(db, 'users', user.uid, 'mealEntries', mealEntryRef.id, 'mealNutrientSummaries'), 'summary');
         
         const mealEntryData = {
+          id: mealEntryRef.id,
           userId: user.uid,
           captureTimestamp: new Date().toISOString(),
           mealName: result.mealName,
@@ -106,8 +107,8 @@ export const MealScanner: React.FC<MealScannerProps> = ({ onAnalysisComplete }) 
         setDocumentNonBlocking(summaryRef, summaryData, { merge: true });
         
         toast({
-          title: "Meal Analyzed!",
-          description: `Saved: ${result.mealName}`,
+          title: "Meal Analyzed & Saved!",
+          description: `Logged: ${result.mealName}`,
         });
       }
 

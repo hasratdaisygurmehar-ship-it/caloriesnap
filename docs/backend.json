@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "MealEntry": {
@@ -94,6 +95,25 @@
         "analysisConfidence": {
           "type": "number",
           "description": "A numerical score indicating the confidence level of the nutritional analysis, typically between 0 and 1."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "portion": { "type": "string" },
+              "calories": { "type": "number" },
+              "protein": { "type": "number" },
+              "carbohydrates": { "type": "number" },
+              "fat": { "type": "number" }
+            }
+          },
+          "description": "The itemized list of food components identified."
+        },
+        "reasoning": {
+          "type": "string",
+          "description": "The AI reasoning behind the nutritional estimates."
         }
       },
       "required": [
