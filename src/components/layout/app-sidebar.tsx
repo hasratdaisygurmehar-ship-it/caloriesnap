@@ -9,7 +9,8 @@ import {
   LogOut,
   LayoutDashboard,
   CreditCard,
-  Lock
+  Lock,
+  QrCode
 } from 'lucide-react';
 
 import {
@@ -113,7 +114,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
                 {user.email?.split('@')[0] || 'Member'}
               </span>
               <span className="truncate text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-                {userPlan === 'free' ? 'Standard Plan' : `${userPlan} Member`}
+                {userPlan === 'free' ? 'Standard Plan' : (userPlan === 'qr_pro' ? 'QR Pro Member' : 'Pro Member')}
               </span>
             </div>
             <SidebarMenuButton size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive group-data-[collapsible=icon]:hidden" onClick={() => auth.signOut()}>

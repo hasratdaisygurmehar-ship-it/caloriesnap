@@ -31,8 +31,13 @@
         "plan": {
           "type": "string",
           "description": "The subscription plan level of the user.",
-          "enum": ["free", "pro"],
+          "enum": ["free", "pro", "qr_pro"],
           "default": "free"
+        },
+        "planExpiry": {
+          "type": "string",
+          "description": "ISO timestamp when the current plan expires.",
+          "format": "date-time"
         }
       },
       "required": [

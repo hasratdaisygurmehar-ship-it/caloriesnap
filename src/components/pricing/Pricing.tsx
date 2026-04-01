@@ -5,18 +5,18 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, Loader2 } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { addDays } from 'date-fns';
 
 export function Pricing() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const [isConfirming, setIsConfirming] = useState<string | null>(null);
 
-  // Fetch current user profile to check existing plan
   const profileRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, 'users', user.uid);
@@ -25,10 +25,9 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
-  const handleStartPayment = () => {
-    // Open the PayPal payment link in a new tab
+  const handleStartPayment = (planId: string) => {
     window.open('https://paypal.me/daisyhasratlove', '_blank');
-    setIsConfirming(true);
+    setIsConfirming(planId);
     
     toast({
       title: "Payment Link Opened",
@@ -36,17 +35,22 @@ export function Pricing() {
     });
   };
 
-  const handleConfirmPayment = () => {
+  const handleConfirmPayment = (planId: string) => {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Securely update the user's plan to pro in the database
-    setDocumentNonBlocking(userRef, { plan: 'pro' }, { merge: true });
+    // Set expiry to 30 days from now
+    const expiryDate = addDays(new Date(), 30).toISOString();
     
-    setIsConfirming(false);
+    setDocumentNonBlocking(userRef, { 
+      plan: planId,
+      planExpiry: expiryDate
+    }, { merge: true });
+    
+    setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: "Welcome to Pro! Your new features are now unlocked.",
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 30 days.`,
     });
   };
 
@@ -72,11 +76,25 @@ export function Pricing() {
         'Unlimited AI Meal Scans',
         'Itemized food breakdown',
         'Full History access',
-        'Priority AI analysis'
+        '30-Day Subscription'
       ],
       id: 'pro',
       popular: true,
       icon: Zap
+    },
+    {
+      name: 'QR Pro',
+      price: '$1 (92Rs)',
+      description: 'Optimized for QR code users.',
+      features: [
+        'Everything in Pro',
+        'Priority QR Processing',
+        'Exclusive QR History',
+        'Enhanced Dashboard Stats',
+        '30-Day Subscription'
+      ],
+      id: 'qr_pro',
+      icon: QrCode
     }
   ];
 
@@ -90,7 +108,7 @@ export function Pricing() {
       <div className="grid gap-6">
         {plans.map((plan) => {
           const isCurrentPlan = currentPlan === plan.id;
-          const isPro = plan.id === 'pro';
+          const isPaid = plan.id !== 'free';
 
           return (
             <Card 
@@ -118,7 +136,7 @@ export function Pricing() {
               <CardContent className="space-y-6">
                 <div className="flex items-baseline gap-1">
                   <span className="text-5xl font-black">{plan.price}</span>
-                  <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ month</span>
+                  <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 30 days</span>
                 </div>
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
@@ -134,12 +152,12 @@ export function Pricing() {
                   <Button disabled className="w-full h-14 rounded-2xl font-black text-lg bg-muted text-muted-foreground">
                     Current Plan
                   </Button>
-                ) : isPro ? (
+                ) : isPaid ? (
                   <div className="w-full space-y-3">
-                    {!isConfirming ? (
+                    {isConfirming !== plan.id ? (
                       <Button 
-                        className="w-full h-14 rounded-2xl font-black text-lg shadow-lg bg-white text-primary hover:bg-white/90 shadow-black/10"
-                        onClick={handleStartPayment}
+                        className={`w-full h-14 rounded-2xl font-black text-lg shadow-lg ${plan.popular ? 'bg-white text-primary hover:bg-white/90' : 'bg-primary text-primary-foreground'} shadow-black/10`}
+                        onClick={() => handleStartPayment(plan.id)}
                       >
                         <ExternalLink className="mr-2 w-5 h-5" />
                         Pay with PayPal
@@ -148,14 +166,14 @@ export function Pricing() {
                       <div className="space-y-2 animate-in zoom-in-95 duration-300">
                         <Button 
                           className="w-full h-14 rounded-2xl font-black text-lg shadow-lg bg-accent text-accent-foreground hover:bg-accent/90"
-                          onClick={handleConfirmPayment}
+                          onClick={() => handleConfirmPayment(plan.id)}
                         >
                           Confirm Payment Done
                         </Button>
                         <Button 
                           variant="ghost" 
-                          className="w-full text-white/70 hover:text-white"
-                          onClick={() => setIsConfirming(false)}
+                          className={`${plan.popular ? 'text-white/70 hover:text-white' : 'text-muted-foreground hover:text-foreground'} w-full`}
+                          onClick={() => setIsConfirming(null)}
                         >
                           Cancel
                         </Button>
@@ -171,6 +189,13 @@ export function Pricing() {
             </Card>
           );
         })}
+
+        {/* Empty Box / Placeholder */}
+        <Card className="border-2 border-dashed border-muted-foreground/20 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-50">
+          <PlusCircle className="w-12 h-12 text-muted-foreground/30 mb-4" />
+          <h3 className="text-xl font-black text-muted-foreground/60 uppercase tracking-widest">More Coming Soon</h3>
+          <p className="text-sm font-medium text-muted-foreground/40 mt-2">We are constantly working on new features for your journey.</p>
+        </Card>
       </div>
 
       <p className="text-center text-[10px] text-muted-foreground/40 font-bold uppercase tracking-[0.3em]">

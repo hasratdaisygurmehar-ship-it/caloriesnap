@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -16,6 +17,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { isAfter } from 'date-fns';
 
 export default function CalorieSnapApp() {
   return (
@@ -42,22 +44,24 @@ function CalorieSnapContent() {
   }, [db, user]);
   const { data: profile } = useDoc(profileRef);
 
-  // 5-second Pro Plan Expiry Logic
+  // 30-day Subscription Expiry Logic
   useEffect(() => {
-    if (profile?.plan === 'pro') {
-      const timer = setTimeout(() => {
+    if (profile?.plan && profile.plan !== 'free' && profile.planExpiry) {
+      const expiryDate = new Date(profile.planExpiry);
+      const now = new Date();
+      
+      if (isAfter(now, expiryDate)) {
         if (db && user) {
           const userRef = doc(db, 'users', user.uid);
           setDocumentNonBlocking(userRef, { plan: 'free' }, { merge: true });
           toast({
-            title: "Pro Plan Expired",
-            description: "Your 5-second access has ended. Plan reverted to Free.",
+            title: "Plan Expired",
+            description: "Your subscription period has ended. Plan reverted to Free.",
           });
         }
-      }, 5000);
-      return () => clearTimeout(timer);
+      }
     }
-  }, [profile?.plan, db, user, toast]);
+  }, [profile?.plan, profile?.planExpiry, db, user, toast]);
 
   const handleAnalysisComplete = (data: AnalyzeMealOutput) => {
     setAnalysis(data);
