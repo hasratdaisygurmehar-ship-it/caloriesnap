@@ -5,7 +5,7 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, Star, ShieldCheck, Lock } from 'lucide-react';
+import { Check, Zap, ShieldCheck } from 'lucide-react';
 import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
@@ -48,21 +48,6 @@ export function Pricing() {
       variant: 'default' as const,
       popular: true,
       icon: Zap
-    },
-    {
-      name: 'Elite',
-      price: '$19.99',
-      description: 'The ultimate health companion.',
-      features: [
-        'Everything in Pro',
-        'AI Nutrition Coaching',
-        'PDF Macro Reports',
-        'Advanced Analytics',
-        'Family sharing'
-      ],
-      buttonText: 'Go Elite',
-      variant: 'default' as const,
-      icon: Star
     }
   ];
 

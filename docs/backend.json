@@ -31,7 +31,7 @@
         "plan": {
           "type": "string",
           "description": "The subscription plan level of the user.",
-          "enum": ["free", "pro", "elite"],
+          "enum": ["free", "pro"],
           "default": "free"
         }
       },
