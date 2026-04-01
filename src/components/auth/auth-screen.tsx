@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useAuth, initiateEmailSignIn, initiateEmailSignUp, initiateAnonymousSignIn } from '@/firebase';
+import { useAuth, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Utensils, Zap, Mail, Lock, UserPlus, LogIn, ChevronRight } from 'lucide-react';
+import { Utensils, Zap, Mail, Lock, UserPlus, LogIn } from 'lucide-react';
 
 export function AuthScreen() {
   const auth = useAuth();
@@ -27,12 +27,6 @@ export function AuthScreen() {
     if (!email || !password || !auth) return;
     setIsLoading(true);
     initiateEmailSignUp(auth, email, password);
-  };
-
-  const handleGuestSignIn = () => {
-    if (!auth) return;
-    setIsLoading(true);
-    initiateAnonymousSignIn(auth);
   };
 
   return (
@@ -152,17 +146,6 @@ export function AuthScreen() {
             </Card>
           </TabsContent>
         </Tabs>
-
-        <div className="flex flex-col items-center gap-4 animate-in fade-in duration-1000 delay-1000">
-          <div className="flex items-center gap-2 w-full text-muted-foreground/40">
-            <div className="h-px bg-current flex-1" />
-            <span className="text-[10px] font-bold uppercase tracking-widest">or</span>
-            <div className="h-px bg-current flex-1" />
-          </div>
-          <Button variant="ghost" onClick={handleGuestSignIn} className="rounded-full font-bold group" disabled={isLoading}>
-            Try it as a Guest <ChevronRight className="ml-1 w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </Button>
-        </div>
       </div>
     </div>
   );
