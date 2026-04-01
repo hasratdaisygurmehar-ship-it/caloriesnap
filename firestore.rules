@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIRESTORE SECURITY RULES - PROTOTYPING MODE
+     * 
+     * Core Philosophy:
+     * This ruleset enforces a strict user-ownership model. Access to all nutritional data 
+     * is restricted to the authenticated user who created the entry. The system prioritizes 
+     * high-security authorization while remaining flexible on data shapes to facilitate rapid prototyping.
+     * 
+     * Data Structure:
+     * All application data is organized hierarchically under the user's unique ID:
+     * /users/{userId}/mealEntries/{mealEntryId}
+     * /users/{userId}/mealEntries/{mealEntryId}/mealNutrientSummaries/{summaryId}
+     * 
+     * Key Security Decisions:
+     * 1. Authorization Independence: We use path-based parameters ({userId}) to verify ownership.
+     * 2. Relational Integrity: Critical fields like 'userId' and 'mealEntryId' are validated 
+     *    on creation to match the document path and are enforced as immutable during updates.
+     * 3. Denormalization: Ownership IDs are stored within documents to allow for atomic rules 
+     *    without the performance overhead of cross-document get() lookups.
+     * 4. Private by Default: No public listing or reading is permitted for any user data.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** Checks if the request is from a signed-in user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** 
+     * Combines ownership verification with a check for document existence. 
+     * Critical for update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /users/{userId} {
+      /**
+       * @description Rules for the root user document.
+       * @path /users/{userId}
+       * @allow (create) if auth.uid matches {userId}.
+       * @deny (read) if user is not the owner.
+       * @principle Self-creation and strict owner-only access.
+       */
+      allow get: if isOwner(userId);
+      allow list: if false; // Users cannot be listed.
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+
+      match /mealEntries/{mealEntryId} {
+        /**
+         * @description Secures individual meal logs created by the user.
+         * @path /users/{userId}/mealEntries/{mealEntryId}
+         * @allow (create) if auth.uid matches path {userId} and data.userId matches {userId}.
+         * @deny (update) if attempting to change the internal userId field.
+         * @principle Enforces document ownership and relational consistency between path and data.
+         */
+        allow get, list: if isOwner(userId);
+        
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+
+        allow delete: if isExistingOwner(userId);
+
+        match /mealNutrientSummaries/{summaryId} {
+          /**
+           * @description Secures the detailed nutritional analysis results for a specific meal.
+           * @path /users/{userId}/mealEntries/{mealEntryId}/mealNutrientSummaries/{summaryId}
+           * @allow (get) if authenticated user is the parent {userId}.
+           * @deny (create) if internal mealEntryId does not match the parent path parameter.
+           * @principle Path-based authorization for nested resources with link validation.
+           */
+          allow get, list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && request.resource.data.mealEntryId == mealEntryId;
+
+          allow update: if isExistingOwner(userId) && request.resource.data.mealEntryId == resource.data.mealEntryId;
+
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    // Default deny for any paths not explicitly matched
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

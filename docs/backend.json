@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "MealEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MealEntry",
+      "type": "object",
+      "description": "Represents a single instance of a user logging a meal for nutritional analysis via an image.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MealEntry entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who created this meal entry. (Relationship: User 1:N MealEntry)"
+        },
+        "captureTimestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when the meal image was captured or the entry was logged.",
+          "format": "date-time"
+        },
+        "mealName": {
+          "type": "string",
+          "description": "An optional, user-friendly name or description for the meal (e.g., 'Breakfast', 'Chicken Salad')."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the stored image of the meal that was analyzed.",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes or context provided by the user for this meal."
+        },
+        "mealNutrientSummaryId": {
+          "type": "string",
+          "description": "Reference to the associated MealNutrientSummary for this meal entry. (Relationship: MealEntry 1:1 MealNutrientSummary)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "captureTimestamp",
+        "imageUrl",
+        "mealNutrientSummaryId"
+      ]
+    },
+    "MealNutrientSummary": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MealNutrientSummary",
+      "type": "object",
+      "description": "Stores the detailed nutritional analysis (calories, macros, etc.) for a specific meal entry, typically generated from an image.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MealNutrientSummary entity."
+        },
+        "mealEntryId": {
+          "type": "string",
+          "description": "Reference to the MealEntry this summary belongs to. (Relationship: MealEntry 1:1 MealNutrientSummary)"
+        },
+        "totalCalories": {
+          "type": "number",
+          "description": "The estimated total calories in the meal."
+        },
+        "totalProteinGrams": {
+          "type": "number",
+          "description": "The estimated total protein content in grams."
+        },
+        "totalCarbohydratesGrams": {
+          "type": "number",
+          "description": "The estimated total carbohydrate content in grams."
+        },
+        "totalFatGrams": {
+          "type": "number",
+          "description": "The estimated total fat content in grams."
+        },
+        "saturatedFatGrams": {
+          "type": "number",
+          "description": "The estimated saturated fat content in grams."
+        },
+        "fiberGrams": {
+          "type": "number",
+          "description": "The estimated fiber content in grams."
+        },
+        "sugarGrams": {
+          "type": "number",
+          "description": "The estimated sugar content in grams."
+        },
+        "sodiumMilligrams": {
+          "type": "number",
+          "description": "The estimated sodium content in milligrams."
+        },
+        "analysisConfidence": {
+          "type": "number",
+          "description": "A numerical score indicating the confidence level of the nutritional analysis, typically between 0 and 1."
+        }
+      },
+      "required": [
+        "id",
+        "mealEntryId",
+        "totalCalories",
+        "totalProteinGrams",
+        "totalCarbohydratesGrams",
+        "totalFatGrams"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/mealEntries/{mealEntryId}",
+        "definition": {
+          "entityName": "MealEntry",
+          "schema": {
+            "$ref": "#/backend/entities/MealEntry"
+          },
+          "description": "Stores individual meal logs, privately owned by a specific user. The 'userId' field within the document is denormalized to match the '{userId}' path parameter for explicit ownership and streamlined authorization. The 'mealNutrientSummaryId' field refers to the specific nutritional summary document located in the 'mealNutrientSummaries' subcollection.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this meal entry."
+            },
+            {
+              "name": "mealEntryId",
+              "description": "The unique identifier for the specific meal entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/mealEntries/{mealEntryId}/mealNutrientSummaries/{summaryId}",
+        "definition": {
+          "entityName": "MealNutrientSummary",
+          "schema": {
+            "$ref": "#/backend/entities/MealNutrientSummary"
+          },
+          "description": "Stores the detailed nutritional analysis for a specific meal entry. Documents in this subcollection are owned by the parent 'MealEntry's '{userId}' (available via path). The 'mealEntryId' field within the document explicitly links to the parent meal entry ID, matching the '{mealEntryId}' path parameter for clear authorization and data integrity. The 'id' field matches the '{summaryId}' path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the parent meal entry."
+            },
+            {
+              "name": "mealEntryId",
+              "description": "The unique identifier of the parent meal entry."
+            },
+            {
+              "name": "summaryId",
+              "description": "The unique identifier for this specific meal nutrient summary."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be highly secure, scalable, and debuggable, strictly adhering to the core design principles and strategy mandates. The primary goal is Authorization Independence, eliminating the need for `get()` calls in security rules.\n\n1.  **Authorization Independence (CRITICAL) & Denormalization:** User-owned data is organized under `/users/{userId}/`. Each `MealEntry` document is stored at `/users/{userId}/mealEntries/{mealEntryId}`. The `userId` from the path is explicitly mirrored in the `MealEntry.userId` field. For `MealNutrientSummary`, which is a 1:1 child of `MealEntry`, it is placed in a subcollection at `/users/{userId}/mealEntries/{mealEntryId}/mealNutrientSummaries/{summaryId}`. The `mealEntryId` from the parent path is explicitly stored in `MealNutrientSummary.mealEntryId`. This denormalization ensures that all authorization context is available directly within the document or its immediate path, making rules atomic and easy to evaluate without cross-document lookups.\n\n2.  **QAPs (Rules are not Filters) & Structural Segregation:** By organizing all user-specific `MealEntry` documents under `/users/{userId}/mealEntries`, `list` operations for a user's meals can be secured with a simple `request.auth.uid == userId` rule, without requiring database queries to filter results. All documents within these collections (and subcollections) share the same security posture – they are private to the owning user. This structural segregation simplifies security rules significantly, moving authorization logic from complex conditions to clear path-based ownership.\n\n3.  **Clarity of Intent & Access Modeling:** The hierarchical path `/users/{userId}/mealEntries/{mealEntryId}/mealNutrientSummaries/{summaryId}` explicitly declares data ownership and relationships. `userId`, `mealEntryId`, and `summaryId` are descriptive wildcards. This path-based ownership is the most secure and debuggable pattern for private user data. The `mealNutrientSummaryId` field within `MealEntry` provides a direct reference to the specific `MealNutrientSummary` document in its subcollection, maintaining data integrity while benefiting from the hierarchical authorization."
+  }
+}
