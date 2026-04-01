@@ -5,7 +5,8 @@ import {
   Camera, 
   History, 
   Utensils,
-  LogOut
+  LogOut,
+  LayoutDashboard
 } from 'lucide-react';
 
 import {
@@ -33,6 +34,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
   const auth = useAuth();
 
   const menuItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'scan', label: 'Meal Scanner', icon: Camera },
     { id: 'history', label: 'Recent History', icon: History },
   ];
@@ -53,7 +55,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground/50">
-            Main Features
+            Nutrition Tracker
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -91,7 +93,7 @@ export function AppSidebar({ currentTab, onTabChange }: AppSidebarProps) {
                 {user.email?.split('@')[0] || 'Member'}
               </span>
               <span className="truncate text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-                Full Member
+                Active Member
               </span>
             </div>
             <SidebarMenuButton size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive group-data-[collapsible=icon]:hidden" onClick={() => auth.signOut()}>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { MealScanner } from '@/components/meal/MealScanner';
 import { NutrientDisplay } from '@/components/meal/NutrientDisplay';
 import { MealHistory } from '@/components/meal/MealHistory';
+import { DailyDashboard } from '@/components/meal/DailyDashboard';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { AuthScreen } from '@/components/auth/auth-screen';
 import { type AnalyzeMealOutput } from '@/ai/flows/analyze-meal-flow';
@@ -26,7 +27,7 @@ function CalorieSnapContent() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const [analysis, setAnalysis] = useState<AnalyzeMealOutput | null>(null);
-  const [activeTab, setActiveTab] = useState('scan');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [view, setView] = useState<'main' | 'result'>('main');
 
   const handleAnalysisComplete = (data: AnalyzeMealOutput) => {
@@ -58,14 +59,13 @@ function CalorieSnapContent() {
 
   const renderTabContent = () => {
     switch (activeTab) {
+      case 'dashboard':
+        return <DailyDashboard />;
       case 'scan':
         return (
           <div className="space-y-10">
             <section className="space-y-4">
               <MealScanner onAnalysisComplete={handleAnalysisComplete} />
-            </section>
-            <section className="pt-4">
-              <MealHistory onMealSelect={handleHistorySelect} />
             </section>
           </div>
         );
@@ -116,7 +116,7 @@ function CalorieSnapContent() {
             ) : (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <Button variant="ghost" onClick={backToMain} className="rounded-full hover:bg-primary/5">
-                  <ChevronLeft className="mr-1 w-4 h-4" /> Back to Scanner
+                  <ChevronLeft className="mr-1 w-4 h-4" /> Back to App
                 </Button>
                 {analysis && <NutrientDisplay analysis={analysis} />}
                 <Button className="w-full rounded-2xl h-14 font-bold text-lg shadow-lg shadow-primary/20" onClick={backToMain}>
