@@ -1,19 +1,30 @@
+
 'use client';
 
-import React from 'react';
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import React, { useState } from 'react';
+import { useCollection, useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, limit, getDocs, doc } from 'firebase/firestore';
+import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Zap, Trophy, Flame } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Loader2, Flame, Settings2, Trophy } from 'lucide-react';
 import { format, isToday } from 'date-fns';
 
 export const DailyDashboard: React.FC = () => {
   const { user } = useUser();
   const db = useFirestore();
 
-  // Fetch all summaries for today's calculation
-  // In a real app, we'd query by date, but for MVP we'll fetch recent and filter
+  // Fetch user profile for goals
+  const userProfileRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+  const { data: profile, isLoading: profileLoading } = useDoc(userProfileRef);
+
+  // Fetch meals for current day calculation
   const mealsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
     return query(
@@ -24,14 +35,25 @@ export const DailyDashboard: React.FC = () => {
   }, [db, user]);
 
   const { data: meals, isLoading: mealsLoading } = useCollection(mealsQuery);
-  const [dailyTotals, setDailyTotals] = React.useState({
+  
+  const [dailyTotals, setDailyTotals] = useState({
     calories: 0,
     protein: 0,
     carbs: 0,
     fat: 0,
     count: 0
   });
-  const [isCalculating, setIsCalculating] = React.useState(true);
+  const [isCalculating, setIsCalculating] = useState(true);
+  const [newGoal, setNewGoal] = useState<string>('');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  // Default goals if profile isn't set
+  const GOALS = {
+    calories: profile?.dailyCalorieGoal || 2000,
+    protein: profile?.dailyProteinGoal || 150,
+    carbs: profile?.dailyCarbsGoal || 250,
+    fat: profile?.dailyFatGoal || 70
+  };
 
   React.useEffect(() => {
     async function calculateTotals() {
@@ -44,9 +66,6 @@ export const DailyDashboard: React.FC = () => {
 
       for (const meal of meals) {
         if (isToday(new Date(meal.captureTimestamp))) {
-          // We need the summary for each meal to get nutrients
-          // For speed, we try to fetch summaries. 
-          // Note: In production, we'd denormalize daily totals into a 'dailyLog' doc.
           try {
             const summaryRef = collection(db, 'users', user.uid, 'mealEntries', meal.id, 'mealNutrientSummaries');
             const summarySnap = await getDocs(summaryRef);
@@ -64,25 +83,33 @@ export const DailyDashboard: React.FC = () => {
         }
       }
 
-      setDailyTotals({ calories: cal, protein: pro, carbs: carb, fat: fat, count });
+      setDailyTotals({ calories: Math.round(cal), protein: Math.round(pro), carbs: Math.round(carb), fat: Math.round(fat), count });
       setIsCalculating(false);
     }
 
     calculateTotals();
   }, [meals, db, user]);
 
-  const GOALS = {
-    calories: 2000,
-    protein: 150,
-    carbs: 250,
-    fat: 70
+  const handleUpdateGoal = () => {
+    if (!db || !user || !newGoal) return;
+    const goalValue = parseInt(newGoal);
+    if (isNaN(goalValue)) return;
+
+    const userRef = doc(db, 'users', user.uid);
+    setDocumentNonBlocking(userRef, {
+      userId: user.uid,
+      dailyCalorieGoal: goalValue
+    }, { merge: true });
+    
+    setIsDialogOpen(false);
+    setNewGoal('');
   };
 
-  if (mealsLoading || isCalculating) {
+  if (mealsLoading || isCalculating || profileLoading) {
     return (
       <div className="flex flex-col items-center justify-center p-12 space-y-4">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
-        <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Crunching Numbers...</p>
+        <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Loading Dashboard...</p>
       </div>
     );
   }
@@ -96,9 +123,36 @@ export const DailyDashboard: React.FC = () => {
             {format(new Date(), 'EEEE, MMMM do')}
           </p>
         </div>
-        <div className="p-3 bg-accent/10 rounded-2xl">
-          <Flame className="w-8 h-8 text-accent animate-pulse" />
-        </div>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline" size="icon" className="rounded-2xl h-12 w-12 bg-white/50 backdrop-blur-sm shadow-sm border-none">
+              <Settings2 className="w-5 h-5 text-muted-foreground" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="rounded-[2rem] sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-black text-primary">Set Daily Goal</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="goal" className="font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Daily Calorie Target</Label>
+                <Input
+                  id="goal"
+                  type="number"
+                  placeholder={GOALS.calories.toString()}
+                  value={newGoal}
+                  onChange={(e) => setNewGoal(e.target.value)}
+                  className="h-14 rounded-2xl text-xl font-bold"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleUpdateGoal} className="w-full h-14 rounded-2xl font-bold text-lg shadow-lg shadow-primary/20">
+                Save Goal
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Main Calorie Card */}
@@ -120,9 +174,10 @@ export const DailyDashboard: React.FC = () => {
               value={(dailyTotals.calories / GOALS.calories) * 100} 
               className="h-3 bg-white/20 [&>div]:bg-white" 
             />
-            <p className="text-[10px] font-bold uppercase text-right tracking-widest">
-              {Math.max(0, GOALS.calories - dailyTotals.calories)} kcal remaining
-            </p>
+            <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+              <span className="opacity-80">{Math.round((dailyTotals.calories / GOALS.calories) * 100)}% Reached</span>
+              <span>{Math.max(0, GOALS.calories - dailyTotals.calories)} kcal left</span>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -150,8 +205,8 @@ export const DailyDashboard: React.FC = () => {
       {/* Activity Summary */}
       <Card className="border-none shadow-sm bg-white/80 rounded-[2rem]">
         <CardContent className="p-6 flex items-center gap-6">
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-            <Trophy className="w-8 h-8 text-primary" />
+          <div className="h-14 w-14 rounded-2xl bg-accent/10 flex items-center justify-center">
+            <Flame className="w-8 h-8 text-accent animate-pulse" />
           </div>
           <div>
             <h4 className="font-black text-lg">Daily Streak</h4>
