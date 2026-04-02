@@ -1,11 +1,11 @@
 
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle, Upload, RefreshCw } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -17,8 +17,6 @@ export function Pricing() {
   const db = useFirestore();
   const { toast } = useToast();
   const [isConfirming, setIsConfirming] = useState<string | null>(null);
-  const [customQrImage, setCustomQrImage] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -28,23 +26,8 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
-  const defaultQrImage = PlaceHolderImages.find(img => img.id === 'qr-pro-preview');
-  const displayQrImage = customQrImage || defaultQrImage?.imageUrl || '';
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setCustomQrImage(reader.result as string);
-        toast({
-          title: "QR Code Updated",
-          description: "Your custom QR code has been loaded locally.",
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  const qrImageData = PlaceHolderImages.find(img => img.id === 'qr-pro-preview');
+  const displayQrImage = qrImageData?.imageUrl || '';
 
   const handleStartPayment = (planId: string) => {
     window.open('https://paypal.me/daisyhasratlove', '_blank');
@@ -184,35 +167,6 @@ export function Pricing() {
                         <span className="block text-[10px] font-black uppercase tracking-widest text-primary/60">Scan to Upgrade</span>
                         <p className="text-[9px] text-muted-foreground mt-1">Direct access to QR Pro features</p>
                       </div>
-                    </div>
-
-                    <div className="flex justify-center">
-                      <input 
-                        type="file" 
-                        ref={fileInputRef} 
-                        className="hidden" 
-                        accept="image/*" 
-                        onChange={handleFileChange} 
-                      />
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="rounded-full bg-white/50 border-primary/20 hover:bg-primary/5 gap-2"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <Upload className="w-4 h-4" />
-                        <span>Choose QR from Windows</span>
-                      </Button>
-                      {customQrImage && (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="rounded-full ml-2 text-muted-foreground"
-                          onClick={() => setCustomQrImage(null)}
-                        >
-                          <RefreshCw className="w-4 h-4" />
-                        </Button>
-                      )}
                     </div>
                   </div>
                 )}
