@@ -42,7 +42,7 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry to 5 seconds from now for testing
+    // Set expiry to 5 seconds from now for testing as requested
     const expiryDate = new Date(Date.now() + 5000).toISOString();
     
     setDocumentNonBlocking(userRef, { 
@@ -144,22 +144,25 @@ export function Pricing() {
                 </div>
 
                 {plan.showImage && (
-                  <div className="my-8 p-6 bg-white rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4 transition-all hover:border-primary/40">
+                  <div className="my-8 p-6 bg-white rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4 transition-all hover:border-primary/40 overflow-hidden">
                     {qrImage ? (
-                      <div className="relative aspect-square w-full max-w-[200px] overflow-hidden rounded-xl">
+                      <div className="relative aspect-square w-full max-w-[220px] overflow-hidden rounded-xl shadow-inner bg-slate-50 flex items-center justify-center">
                         <Image 
                           src={qrImage.imageUrl} 
                           alt={qrImage.description} 
-                          width={200} 
-                          height={200} 
-                          className="object-contain"
+                          width={220} 
+                          height={220} 
+                          className="object-contain p-2"
                           data-ai-hint={qrImage.imageHint}
                         />
                       </div>
                     ) : (
-                      <div className="w-[200px] h-[200px] bg-muted animate-pulse rounded-xl" />
+                      <div className="w-[220px] h-[220px] bg-muted animate-pulse rounded-xl" />
                     )}
-                    <span className="text-[10px] font-black uppercase tracking-widest text-primary/60">Scan to Upgrade</span>
+                    <div className="text-center">
+                      <span className="block text-[10px] font-black uppercase tracking-widest text-primary/60">Scan to Upgrade</span>
+                      <p className="text-[9px] text-muted-foreground mt-1">Direct access to QR Pro features</p>
+                    </div>
                   </div>
                 )}
 
