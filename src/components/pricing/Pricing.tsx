@@ -145,27 +145,26 @@ export function Pricing() {
                 </div>
 
                 {plan.showImage && (
-                  <div className="my-8 space-y-4">
-                    <div className="p-6 bg-white rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4 transition-all hover:border-primary/40 overflow-hidden min-h-[300px]">
+                  <div className="my-4">
+                    <div className="p-6 bg-white rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4 transition-all hover:border-primary/40 overflow-hidden min-h-[280px]">
                       {displayQrImage ? (
-                        <div className="relative aspect-square w-full max-w-[220px] overflow-hidden rounded-xl shadow-inner bg-slate-50 flex items-center justify-center">
+                        <div className="relative aspect-square w-full max-w-[200px] overflow-hidden rounded-xl shadow-inner bg-slate-50 flex items-center justify-center">
                           <Image 
                             src={displayQrImage} 
                             alt="Payment QR Code" 
-                            width={220} 
-                            height={220} 
+                            width={200} 
+                            height={200} 
                             unoptimized={true}
                             className="object-contain p-2"
                           />
                         </div>
                       ) : (
-                        <div className="w-[220px] h-[220px] bg-muted animate-pulse rounded-xl flex items-center justify-center">
+                        <div className="w-[200px] h-[200px] bg-muted animate-pulse rounded-xl flex items-center justify-center">
                           <QrCode className="w-12 h-12 text-muted-foreground/20" />
                         </div>
                       )}
                       <div className="text-center">
                         <span className="block text-[10px] font-black uppercase tracking-widest text-primary/60">Scan to Upgrade</span>
-                        <p className="text-[9px] text-muted-foreground mt-1">Direct access to QR Pro features</p>
                       </div>
                     </div>
                   </div>
