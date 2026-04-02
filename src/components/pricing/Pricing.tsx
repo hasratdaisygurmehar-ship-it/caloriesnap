@@ -152,6 +152,7 @@ export function Pricing() {
                           alt={qrImage.description} 
                           width={220} 
                           height={220} 
+                          unoptimized={true}
                           className="object-contain p-2"
                           data-ai-hint={qrImage.imageHint}
                         />
