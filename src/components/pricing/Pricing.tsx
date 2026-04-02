@@ -1,16 +1,13 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, PlusCircle } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function Pricing() {
   const { user } = useUser();
@@ -25,9 +22,6 @@ export function Pricing() {
 
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
-
-  const qrImageData = PlaceHolderImages.find(img => img.id === 'qr-pro-preview');
-  const displayQrImage = qrImageData?.imageUrl || '';
 
   const handleStartPayment = (planId: string) => {
     window.open('https://paypal.me/daisyhasratlove', '_blank');
@@ -85,21 +79,6 @@ export function Pricing() {
       id: 'pro',
       popular: true,
       icon: Zap
-    },
-    {
-      name: 'QR Pro',
-      price: '$1 (92Rs)',
-      description: 'Optimized for QR code users.',
-      features: [
-        'Everything in Pro',
-        'Priority QR Processing',
-        'Exclusive QR History',
-        'Enhanced Dashboard Stats',
-        '5-Second Subscription'
-      ],
-      id: 'qr_pro',
-      icon: QrCode,
-      showImage: true
     }
   ];
 
@@ -143,32 +122,6 @@ export function Pricing() {
                   <span className="text-5xl font-black">{plan.price}</span>
                   <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 5 seconds</span>
                 </div>
-
-                {plan.showImage && (
-                  <div className="my-4">
-                    <div className="p-6 bg-white rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4 transition-all hover:border-primary/40 overflow-hidden min-h-[280px]">
-                      {displayQrImage ? (
-                        <div className="relative aspect-square w-full max-w-[200px] overflow-hidden rounded-xl shadow-inner bg-slate-50 flex items-center justify-center">
-                          <Image 
-                            src={displayQrImage} 
-                            alt="Payment QR Code" 
-                            width={200} 
-                            height={200} 
-                            unoptimized={true}
-                            className="object-contain p-2"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-[200px] h-[200px] bg-muted animate-pulse rounded-xl flex items-center justify-center">
-                          <QrCode className="w-12 h-12 text-muted-foreground/20" />
-                        </div>
-                      )}
-                      <div className="text-center">
-                        <span className="block text-[10px] font-black uppercase tracking-widest text-primary/60">Scan to Upgrade</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
