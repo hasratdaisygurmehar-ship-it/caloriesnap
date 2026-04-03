@@ -46,9 +46,9 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry for 30 days
-    const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
-    const expiryDate = new Date(Date.now() + thirtyDaysInMs).toISOString();
+    // Set expiry for 1 day
+    const oneDayInMs = 24 * 60 * 60 * 1000;
+    const expiryDate = new Date(Date.now() + oneDayInMs).toISOString();
     
     setDocumentNonBlocking(userRef, { 
       plan: planId,
@@ -58,7 +58,7 @@ export function Pricing() {
     setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 30 days.`,
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 1 day.`,
     });
   };
 
