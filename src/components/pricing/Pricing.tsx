@@ -46,9 +46,9 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry for 15 days
-    const fifteenDaysInMs = 15 * 24 * 60 * 60 * 1000;
-    const expiryDate = new Date(Date.now() + fifteenDaysInMs).toISOString();
+    // Set expiry for 15 seconds for testing
+    const fifteenSecondsInMs = 15 * 1000;
+    const expiryDate = new Date(Date.now() + fifteenSecondsInMs).toISOString();
     
     setDocumentNonBlocking(userRef, { 
       plan: planId,
@@ -58,7 +58,7 @@ export function Pricing() {
     setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 15 days.`,
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 15 seconds.`,
     });
   };
 
