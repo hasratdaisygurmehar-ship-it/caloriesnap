@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, QrCode } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -101,6 +101,7 @@ export function Pricing() {
   ];
 
   const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
+  const promoImageUrl = "https://picsum.photos/seed/wellness/800/1000";
 
   return (
     <div className="space-y-12 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -117,7 +118,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[480px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[420px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
                 <div className="absolute top-6 right-6">
@@ -144,7 +145,7 @@ export function Pricing() {
                 </div>
 
                 {plan.id === 'qr_pro' && (
-                  <div className="bg-white p-4 rounded-[1.5rem] shadow-inner flex items-center justify-center aspect-square mb-4 border-2 border-dashed border-primary/20 max-w-[180px] mx-auto">
+                  <div className="bg-white p-4 rounded-[1.5rem] shadow-inner flex items-center justify-center aspect-square mb-4 border-2 border-dashed border-primary/20 max-w-[160px] mx-auto">
                     <div className="relative w-full h-full">
                       <Image 
                         src={qrImageUrl} 
@@ -181,7 +182,7 @@ export function Pricing() {
                         onClick={() => handleStartPayment(plan.id)}
                       >
                         {plan.id === 'pro' ? <ExternalLink className="mr-2 w-5 h-5" /> : <QrCode className="mr-2 w-5 h-5" />}
-                        {plan.id === 'pro' ? 'Pay via PayPal' : 'Pay via QR'}
+                        {plan.id === 'pro' ? 'Pay via PayPal' : 'Pay by scanning QR'}
                       </Button>
                     ) : (
                       <div className="space-y-2 animate-in zoom-in-95 duration-300">
@@ -212,12 +213,18 @@ export function Pricing() {
           );
         })}
 
-        <Card className="border-4 border-dashed border-muted-foreground/15 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-8 text-center opacity-40 min-h-[480px] hover:border-muted-foreground/30 transition-colors">
-          <div className="p-4 rounded-full bg-muted-foreground/5 mb-4">
-            <PlusCircle className="w-12 h-12 text-muted-foreground/20" />
+        <Card className="relative border-none shadow-xl rounded-[2.5rem] overflow-hidden min-h-[420px] group">
+          <Image 
+            src={promoImageUrl} 
+            alt="Healthy Living" 
+            fill 
+            className="object-cover transition-transform duration-700 group-hover:scale-110"
+            data-ai-hint="healthy living"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8 text-white">
+            <h3 className="text-2xl font-black mb-2 uppercase tracking-tighter">Your Journey Starts Here</h3>
+            <p className="text-sm font-medium opacity-80 leading-relaxed">Join thousands of members achieving their goals with CalorieSnap AI.</p>
           </div>
-          <h3 className="text-xl font-black text-muted-foreground/60 uppercase tracking-widest">More Soon</h3>
-          <p className="text-sm font-medium text-muted-foreground/40 mt-2 max-w-[200px]">Customized coaching and family plans under development.</p>
         </Card>
       </div>
 
