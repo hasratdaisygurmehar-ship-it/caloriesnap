@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -25,17 +24,15 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
-  // The landing page URL for the popup
-  const qrPopupUrl = "https://freeimage.host/i/B9pZsTu";
-  // The direct image URL for display in the app
-  const qrDisplayImageUrl = "https://i.freeimage.host/B9pZsTu.png";
+  // The landing page and image URL
+  const qrUrl = "https://iili.io/B9pZsTu.png";
 
   const handleStartPayment = (planId: string) => {
     if (planId === 'pro') {
       window.open('https://paypal.me/daisyhasratlove/1USD', '_blank');
     } else if (planId === 'qr_pro') {
       // Pop up the specific landing page in another tab
-      window.open(qrPopupUrl, '_blank');
+      window.open(qrUrl, '_blank');
     }
     setIsConfirming(planId);
     
@@ -111,10 +108,10 @@ export function Pricing() {
   ];
 
   return (
-    <div className="space-y-12 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="text-center space-y-4">
-        <h2 className="text-4xl font-black text-primary tracking-tight sm:text-5xl">Choose Your Plan</h2>
-        <p className="text-lg text-muted-foreground font-medium">Upgrade for precision AI nutritional insights.</p>
+    <div className="space-y-8 py-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="text-center space-y-2">
+        <h2 className="text-3xl font-black text-primary tracking-tight sm:text-4xl">Choose Your Plan</h2>
+        <p className="text-sm text-muted-foreground font-medium">Upgrade for precision AI nutritional insights.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -125,63 +122,63 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[350px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[300px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
-                <div className="absolute top-6 right-6">
-                  <Badge className="bg-white text-primary font-black px-3 py-1 uppercase tracking-widest text-[10px] shadow-sm">
+                <div className="absolute top-4 right-4">
+                  <Badge className="bg-white text-primary font-black px-2 py-0.5 uppercase tracking-widest text-[9px] shadow-sm">
                     Popular
                   </Badge>
                 </div>
               )}
-              <CardHeader className="p-8 pb-4">
-                <div className="flex items-center gap-4 mb-2">
-                  <div className={`p-2.5 rounded-2xl ${plan.popular ? 'bg-white/20' : 'bg-primary/10'}`}>
-                    <plan.icon className={`w-6 h-6 ${plan.popular ? 'text-white' : 'text-primary'}`} />
+              <CardHeader className="p-6 pb-2">
+                <div className="flex items-center gap-3 mb-1">
+                  <div className={`p-2 rounded-xl ${plan.popular ? 'bg-white/20' : 'bg-primary/10'}`}>
+                    <plan.icon className={`w-5 h-5 ${plan.popular ? 'text-white' : 'text-primary'}`} />
                   </div>
-                  <CardTitle className="text-2xl font-black">{plan.name}</CardTitle>
+                  <CardTitle className="text-xl font-black">{plan.name}</CardTitle>
                 </div>
-                <CardDescription className={`text-sm font-medium leading-relaxed ${plan.popular ? 'text-white/80' : 'text-muted-foreground'}`}>
+                <CardDescription className={`text-xs font-medium leading-tight ${plan.popular ? 'text-white/80' : 'text-muted-foreground'}`}>
                   {plan.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="px-8 space-y-6 flex-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black">{plan.price}</span>
-                  {plan.priceDetail && <span className="text-xl font-bold opacity-80">{plan.priceDetail}</span>}
-                  <span className={`text-[10px] font-bold uppercase tracking-widest opacity-60`}>/ month</span>
+              <CardContent className="px-6 space-y-4 flex-1">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-3xl font-black">{plan.price}</span>
+                  {plan.priceDetail && <span className="text-lg font-bold opacity-80">{plan.priceDetail}</span>}
+                  <span className={`text-[9px] font-bold uppercase tracking-widest opacity-60`}>/ month</span>
                 </div>
 
-                <ul className="space-y-2">
+                <ul className="space-y-1.5">
                   {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-center gap-3 text-sm font-bold">
+                    <li key={feature} className="flex items-center gap-2 text-xs font-bold">
                       <div className={`rounded-full p-0.5 ${plan.popular ? 'bg-white/20' : 'bg-primary/10'}`}>
-                        <Check className={`w-3.5 h-3.5 flex-shrink-0 ${plan.popular ? 'text-white' : 'text-primary'}`} />
+                        <Check className={`w-3 h-3 flex-shrink-0 ${plan.popular ? 'text-white' : 'text-primary'}`} />
                       </div>
                       <span className={plan.popular ? 'opacity-90' : 'text-foreground/80'}>{feature}</span>
                     </li>
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter className="p-8 pt-0">
+              <CardFooter className="p-6 pt-0">
                 {isCurrentPlan ? (
-                  <Button disabled className="w-full h-14 rounded-[1.25rem] font-black text-lg bg-muted text-muted-foreground">
+                  <Button disabled className="w-full h-12 rounded-xl font-black text-base bg-muted text-muted-foreground">
                     Current Plan
                   </Button>
                 ) : isPaid ? (
-                  <div className="w-full space-y-3">
+                  <div className="w-full space-y-2">
                     {isConfirming !== plan.id ? (
                       <Button 
-                        className={`w-full h-14 rounded-[1.25rem] font-black text-lg shadow-lg transition-transform active:scale-95 ${plan.popular ? 'bg-white text-primary hover:bg-white/90' : 'bg-primary text-primary-foreground'} shadow-black/10`}
+                        className={`w-full h-12 rounded-xl font-black text-base shadow-lg transition-transform active:scale-95 ${plan.popular ? 'bg-white text-primary hover:bg-white/90' : 'bg-primary text-primary-foreground'} shadow-black/10`}
                         onClick={() => handleStartPayment(plan.id)}
                       >
-                        {plan.id === 'pro' ? <ExternalLink className="mr-2 w-5 h-5" /> : <QrCode className="mr-2 w-5 h-5" />}
+                        {plan.id === 'pro' ? <ExternalLink className="mr-1.5 w-4 h-4" /> : <QrCode className="mr-1.5 w-4 h-4" />}
                         {plan.id === 'pro' ? 'Pay via PayPal' : 'Pay by scanning QR'}
                       </Button>
                     ) : (
-                      <div className="space-y-2 animate-in zoom-in-95 duration-300">
+                      <div className="space-y-1.5 animate-in zoom-in-95 duration-300">
                         <Button 
-                          className="w-full h-14 rounded-[1.25rem] font-black text-lg shadow-lg bg-accent text-accent-foreground hover:bg-accent/90 shadow-accent/20"
+                          className="w-full h-12 rounded-xl font-black text-base shadow-lg bg-accent text-accent-foreground hover:bg-accent/90 shadow-accent/20"
                           onClick={() => handleConfirmPayment(plan.id)}
                         >
                           Confirm Payment
@@ -189,7 +186,7 @@ export function Pricing() {
                         <Button 
                           variant="ghost" 
                           size="sm"
-                          className={`h-10 text-sm ${plan.popular ? 'text-white/70 hover:text-white hover:bg-white/10' : 'text-muted-foreground hover:text-foreground'} w-full font-bold`}
+                          className={`h-8 text-xs ${plan.popular ? 'text-white/70 hover:text-white hover:bg-white/10' : 'text-muted-foreground hover:text-foreground'} w-full font-bold`}
                           onClick={() => setIsConfirming(null)}
                         >
                           Cancel
@@ -198,7 +195,7 @@ export function Pricing() {
                     )}
                   </div>
                 ) : (
-                  <Button variant="outline" className="w-full h-14 rounded-[1.25rem] font-black text-lg border-2">
+                  <Button variant="outline" className="w-full h-12 rounded-xl font-black text-base border-2">
                     Select Plan
                   </Button>
                 )}
@@ -208,16 +205,16 @@ export function Pricing() {
         })}
 
         {/* Dedicated Space for Payment QR Code */}
-        <Card className="relative border-2 border-dashed border-primary/20 bg-white/40 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center p-8 text-center min-h-[350px]">
-          <div className="absolute top-6 left-6 flex items-center gap-2">
-            <QrCode className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Payment QR Space</span>
+        <Card className="relative border-2 border-dashed border-primary/20 bg-white/40 rounded-[2rem] overflow-hidden flex flex-col items-center justify-center p-6 text-center min-h-[300px]">
+          <div className="absolute top-4 left-4 flex items-center gap-1.5">
+            <QrCode className="w-3.5 h-3.5 text-primary" />
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Payment QR Space</span>
           </div>
           
-          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full max-w-[220px] aspect-square flex items-center justify-center mb-6">
-            <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrPopupUrl, '_blank')}>
+          <div className="bg-white p-4 rounded-[1.5rem] shadow-lg border border-primary/5 w-full max-w-[180px] aspect-square flex items-center justify-center mb-4">
+            <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrUrl, '_blank')}>
               <Image 
-                src={qrDisplayImageUrl} 
+                src={qrUrl} 
                 alt="Scan to Pay" 
                 fill 
                 className="object-contain" 
@@ -226,16 +223,16 @@ export function Pricing() {
             </div>
           </div>
           
-          <div className="space-y-2">
-            <h3 className="text-xl font-black text-foreground">Scan to Upgrade</h3>
-            <p className="text-sm font-medium text-muted-foreground max-w-[200px] mx-auto">
+          <div className="space-y-1">
+            <h3 className="text-lg font-black text-foreground">Scan to Upgrade</h3>
+            <p className="text-xs font-medium text-muted-foreground max-w-[160px] mx-auto leading-tight">
               Scan this code with any UPI or payment app. Click the image to view full screen.
             </p>
           </div>
         </Card>
       </div>
 
-      <p className="text-center text-[10px] text-muted-foreground/40 font-bold uppercase tracking-[0.4em] pt-8">
+      <p className="text-center text-[9px] text-muted-foreground/40 font-bold uppercase tracking-[0.3em] pt-4">
         Secure Payments • Manual Verification • Instant Activation
       </p>
     </div>
