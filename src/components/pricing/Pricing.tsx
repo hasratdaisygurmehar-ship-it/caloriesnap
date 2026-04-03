@@ -25,15 +25,17 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
-  // Direct image URL for scanning and display
-  const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
+  // The landing page URL for the popup
+  const qrPopupUrl = "https://freeimage.host/i/B9pZsTu";
+  // The direct image URL for display in the app
+  const qrDisplayImageUrl = "https://i.freeimage.host/B9pZsTu.png";
 
   const handleStartPayment = (planId: string) => {
     if (planId === 'pro') {
       window.open('https://paypal.me/daisyhasratlove/1USD', '_blank');
     } else if (planId === 'qr_pro') {
-      // Pop up the QR image in another tab for scanning
-      window.open(qrImageUrl, '_blank');
+      // Pop up the specific landing page in another tab
+      window.open(qrPopupUrl, '_blank');
     }
     setIsConfirming(planId);
     
@@ -213,9 +215,9 @@ export function Pricing() {
           </div>
           
           <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full max-w-[220px] aspect-square flex items-center justify-center mb-6">
-            <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrImageUrl, '_blank')}>
+            <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrPopupUrl, '_blank')}>
               <Image 
-                src={qrImageUrl} 
+                src={qrDisplayImageUrl} 
                 alt="Scan to Pay" 
                 fill 
                 className="object-contain" 
