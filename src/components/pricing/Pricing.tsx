@@ -25,13 +25,14 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
+  // Direct image URL for scanning and display
   const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
 
   const handleStartPayment = (planId: string) => {
     if (planId === 'pro') {
       window.open('https://paypal.me/daisyhasratlove/1USD', '_blank');
     } else if (planId === 'qr_pro') {
-      // Pop up the QR image in another tab
+      // Pop up the QR image in another tab for scanning
       window.open(qrImageUrl, '_blank');
     }
     setIsConfirming(planId);
@@ -48,7 +49,7 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // 5 second expiry for testing
+    // 5 second expiry for instant testing feedback
     const expiryDate = new Date(Date.now() + 5000).toISOString();
     
     setDocumentNonBlocking(userRef, { 
@@ -122,7 +123,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[380px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[350px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
                 <div className="absolute top-6 right-6">
@@ -205,13 +206,13 @@ export function Pricing() {
         })}
 
         {/* Dedicated Space for Payment QR Code */}
-        <Card className="relative border-2 border-dashed border-primary/20 bg-white/40 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center p-8 text-center min-h-[380px]">
+        <Card className="relative border-2 border-dashed border-primary/20 bg-white/40 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center p-8 text-center min-h-[350px]">
           <div className="absolute top-6 left-6 flex items-center gap-2">
             <QrCode className="w-4 h-4 text-primary" />
             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Payment QR Space</span>
           </div>
           
-          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full max-w-[240px] aspect-square flex items-center justify-center mb-6">
+          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full max-w-[220px] aspect-square flex items-center justify-center mb-6">
             <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrImageUrl, '_blank')}>
               <Image 
                 src={qrImageUrl} 
