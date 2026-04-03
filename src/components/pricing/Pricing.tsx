@@ -27,7 +27,7 @@ export function Pricing() {
 
   const handleStartPayment = (planId: string) => {
     if (planId === 'pro') {
-      window.open('https://paypal.me/daisyhasratlove/2USD', '_blank');
+      window.open('https://paypal.me/daisyhasratlove/1USD', '_blank');
     }
     setIsConfirming(planId);
     
@@ -73,7 +73,7 @@ export function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$2',
+      price: '$1 (92 Rs)',
       description: 'Unlock the power of AI scanning via PayPal.',
       features: [
         'Everything in Free',
@@ -88,7 +88,7 @@ export function Pricing() {
     },
     {
       name: 'QR Pro',
-      price: '$2',
+      price: '$1 (92 Rs)',
       description: 'Pay via QR for instant Pro access.',
       features: [
         'Everything in Pro',
