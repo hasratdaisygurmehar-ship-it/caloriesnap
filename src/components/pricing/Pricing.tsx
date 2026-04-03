@@ -8,7 +8,6 @@ import { Check, Zap, ShieldCheck, ExternalLink, QrCode } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
 
 export function Pricing() {
   const { user } = useUser();
@@ -24,14 +23,13 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
-  // The landing page and image URL
+  // The landing page for the QR code
   const qrUrl = "https://iili.io/B9pZsTu.png";
 
   const handleStartPayment = (planId: string) => {
     if (planId === 'pro') {
       window.open('https://paypal.me/daisyhasratlove/1USD', '_blank');
     } else if (planId === 'qr_pro') {
-      // Pop up the specific landing page in another tab
       window.open(qrUrl, '_blank');
     }
     setIsConfirming(planId);
@@ -114,7 +112,7 @@ export function Pricing() {
         <p className="text-sm text-muted-foreground font-medium">Upgrade for precision AI nutritional insights.</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {plans.map((plan) => {
           const isCurrentPlan = currentPlan === plan.id;
           const isPaid = plan.id !== 'free';
@@ -203,33 +201,6 @@ export function Pricing() {
             </Card>
           );
         })}
-
-        {/* Dedicated Space for Payment QR Code */}
-        <Card className="relative border-2 border-dashed border-primary/20 bg-white/40 rounded-[2rem] overflow-hidden flex flex-col items-center justify-center p-6 text-center min-h-[300px]">
-          <div className="absolute top-4 left-4 flex items-center gap-1.5">
-            <QrCode className="w-3.5 h-3.5 text-primary" />
-            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Payment QR Space</span>
-          </div>
-          
-          <div className="bg-white p-4 rounded-[1.5rem] shadow-lg border border-primary/5 w-full max-w-[180px] aspect-square flex items-center justify-center mb-4">
-            <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrUrl, '_blank')}>
-              <Image 
-                src={qrUrl} 
-                alt="Scan to Pay" 
-                fill 
-                className="object-contain" 
-                unoptimized
-              />
-            </div>
-          </div>
-          
-          <div className="space-y-1">
-            <h3 className="text-lg font-black text-foreground">Scan to Upgrade</h3>
-            <p className="text-xs font-medium text-muted-foreground max-w-[160px] mx-auto leading-tight">
-              Scan this code with any UPI or payment app. Click the image to view full screen.
-            </p>
-          </div>
-        </Card>
       </div>
 
       <p className="text-center text-[9px] text-muted-foreground/40 font-bold uppercase tracking-[0.3em] pt-4">
