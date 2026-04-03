@@ -1,10 +1,11 @@
+
 'use client';
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, PlusCircle } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, PlusCircle, HelpCircle } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -89,7 +90,7 @@ export function Pricing() {
         <p className="text-muted-foreground font-medium">Choose the plan that fits your lifestyle.</p>
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
         {plans.map((plan) => {
           const isCurrentPlan = currentPlan === plan.id;
           const isPaid = plan.id !== 'free';
@@ -180,6 +181,12 @@ export function Pricing() {
           <PlusCircle className="w-12 h-12 text-muted-foreground/30 mb-4" />
           <h3 className="text-xl font-black text-muted-foreground/60 uppercase tracking-widest">More Coming Soon</h3>
           <p className="text-sm font-medium text-muted-foreground/40 mt-2">We are constantly working on new features for your journey.</p>
+        </Card>
+
+        <Card className="border-2 border-dashed border-muted-foreground/10 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-30">
+          <HelpCircle className="w-10 h-10 text-muted-foreground/20 mb-3" />
+          <div className="h-4 w-24 bg-muted-foreground/10 rounded-full animate-pulse mb-2" />
+          <div className="h-3 w-32 bg-muted-foreground/5 rounded-full animate-pulse" />
         </Card>
       </div>
 
