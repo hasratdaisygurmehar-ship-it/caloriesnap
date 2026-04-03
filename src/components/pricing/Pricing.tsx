@@ -23,7 +23,7 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
-  // The landing page for the QR code
+  // The direct URL for the QR code image
   const qrUrl = "https://iili.io/B9pZsTu.png";
 
   const handleStartPayment = (planId: string) => {
@@ -46,8 +46,9 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // 5 second expiry for instant testing feedback
-    const expiryDate = new Date(Date.now() + 5000).toISOString();
+    // Set expiry for 30 days (30 days * 24h * 60m * 60s * 1000ms)
+    const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+    const expiryDate = new Date(Date.now() + thirtyDaysInMs).toISOString();
     
     setDocumentNonBlocking(userRef, { 
       plan: planId,
@@ -57,7 +58,7 @@ export function Pricing() {
     setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 5 seconds.`,
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 30 days.`,
     });
   };
 
@@ -120,7 +121,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[300px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[280px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
                 <div className="absolute top-4 right-4">
@@ -129,7 +130,7 @@ export function Pricing() {
                   </Badge>
                 </div>
               )}
-              <CardHeader className="p-6 pb-2">
+              <CardHeader className="p-5 pb-2">
                 <div className="flex items-center gap-3 mb-1">
                   <div className={`p-2 rounded-xl ${plan.popular ? 'bg-white/20' : 'bg-primary/10'}`}>
                     <plan.icon className={`w-5 h-5 ${plan.popular ? 'text-white' : 'text-primary'}`} />
@@ -140,7 +141,7 @@ export function Pricing() {
                   {plan.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="px-6 space-y-4 flex-1">
+              <CardContent className="px-5 space-y-4 flex-1">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-3xl font-black">{plan.price}</span>
                   {plan.priceDetail && <span className="text-lg font-bold opacity-80">{plan.priceDetail}</span>}
@@ -158,7 +159,7 @@ export function Pricing() {
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter className="p-6 pt-0">
+              <CardFooter className="p-5 pt-0">
                 {isCurrentPlan ? (
                   <Button disabled className="w-full h-12 rounded-xl font-black text-base bg-muted text-muted-foreground">
                     Current Plan
