@@ -25,17 +25,22 @@ export function Pricing() {
   const { data: profile } = useDoc(profileRef);
   const currentPlan = profile?.plan || 'free';
 
+  const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
+
   const handleStartPayment = (planId: string) => {
     if (planId === 'pro') {
       window.open('https://paypal.me/daisyhasratlove/1USD', '_blank');
+    } else if (planId === 'qr_pro') {
+      // Pop up the QR image in another tab
+      window.open(qrImageUrl, '_blank');
     }
     setIsConfirming(planId);
     
     toast({
-      title: planId === 'pro' ? "Payment Link Opened" : "Scan QR Code",
+      title: planId === 'pro' ? "Payment Link Opened" : "QR Code Opened",
       description: planId === 'pro' 
         ? "Please complete your payment on PayPal, then return here to confirm."
-        : "Please scan the QR code in the next box and complete your payment.",
+        : "The QR code has opened in a new tab. Scan it to pay, then return here to confirm.",
     });
   };
 
@@ -43,6 +48,7 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
+    // 5 second expiry for testing
     const expiryDate = new Date(Date.now() + 5000).toISOString();
     
     setDocumentNonBlocking(userRef, { 
@@ -72,7 +78,8 @@ export function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$1 (92 Rs)',
+      price: '$1',
+      priceDetail: '(92 Rs)',
       description: 'Unlock the power of AI scanning via PayPal.',
       features: [
         'Everything in Free',
@@ -86,7 +93,8 @@ export function Pricing() {
     },
     {
       name: 'QR Pro',
-      price: '$1 (92 Rs)',
+      price: '$1',
+      priceDetail: '(92 Rs)',
       description: 'Pay via QR for instant Pro access.',
       features: [
         'Everything in Pro',
@@ -98,8 +106,6 @@ export function Pricing() {
       icon: QrCode
     }
   ];
-
-  const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
 
   return (
     <div className="space-y-12 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -139,6 +145,7 @@ export function Pricing() {
               <CardContent className="px-8 space-y-6 flex-1">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-black">{plan.price}</span>
+                  {plan.priceDetail && <span className="text-xl font-bold opacity-80">{plan.priceDetail}</span>}
                   <span className={`text-[10px] font-bold uppercase tracking-widest opacity-60`}>/ month</span>
                 </div>
 
@@ -205,7 +212,7 @@ export function Pricing() {
           </div>
           
           <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full max-w-[240px] aspect-square flex items-center justify-center mb-6">
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full cursor-pointer hover:scale-105 transition-transform" onClick={() => window.open(qrImageUrl, '_blank')}>
               <Image 
                 src={qrImageUrl} 
                 alt="Scan to Pay" 
@@ -219,7 +226,7 @@ export function Pricing() {
           <div className="space-y-2">
             <h3 className="text-xl font-black text-foreground">Scan to Upgrade</h3>
             <p className="text-sm font-medium text-muted-foreground max-w-[200px] mx-auto">
-              Scan this code with any UPI or payment app to unlock QR Pro instantly.
+              Scan this code with any UPI or payment app. Click the image to view full screen.
             </p>
           </div>
         </Card>
