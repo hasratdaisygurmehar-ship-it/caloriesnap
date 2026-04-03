@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -43,7 +42,7 @@ function CalorieSnapContent() {
   }, [db, user]);
   const { data: profile } = useDoc(profileRef);
 
-  // Subscription Expiry Logic
+  // Subscription Expiry Logic with Overflow Protection
   useEffect(() => {
     if (profile?.plan && profile.plan !== 'free' && profile.planExpiry) {
       const expiryDate = new Date(profile.planExpiry);
@@ -62,10 +61,18 @@ function CalorieSnapContent() {
       };
 
       if (diff <= 0) {
+        // Only revert if the date is actually in the past
         revertPlan();
       } else {
-        const timer = setTimeout(revertPlan, diff);
-        return () => clearTimeout(timer);
+        // setTimeout has a max value of 2147483647ms (approx 24.8 days)
+        // 30 days is ~2592000000ms, which causes immediate execution if not capped.
+        const MAX_TIMEOUT = 2147483647;
+        if (diff < MAX_TIMEOUT) {
+          const timer = setTimeout(revertPlan, diff);
+          return () => clearTimeout(timer);
+        }
+        // If it's longer than 24 days, we don't set a timer. 
+        // The check on next page load will handle it.
       }
     }
   }, [profile?.plan, profile?.planExpiry, db, user, toast]);
