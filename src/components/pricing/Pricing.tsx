@@ -5,10 +5,11 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, PlusCircle, HelpCircle } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle, HelpCircle } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 export function Pricing() {
   const { user } = useUser();
@@ -25,12 +26,16 @@ export function Pricing() {
   const currentPlan = profile?.plan || 'free';
 
   const handleStartPayment = (planId: string) => {
-    window.open('https://paypal.me/daisyhasratlove', '_blank');
+    if (planId === 'pro') {
+      window.open('https://paypal.me/daisyhasratlove/2USD', '_blank');
+    }
     setIsConfirming(planId);
     
     toast({
-      title: "Payment Link Opened",
-      description: "Please complete your payment on PayPal, then return here to confirm.",
+      title: planId === 'pro' ? "Payment Link Opened" : "Scan QR Code",
+      description: planId === 'pro' 
+        ? "Please complete your payment on PayPal, then return here to confirm."
+        : "Please scan the QR code and complete your payment, then click confirm.",
     });
   };
 
@@ -68,8 +73,8 @@ export function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$1 (92Rs)',
-      description: 'Unlock the power of AI scanning.',
+      price: '$2 (166Rs)',
+      description: 'Unlock the power of AI scanning via PayPal.',
       features: [
         'Everything in Free',
         'Unlimited AI Meal Scans',
@@ -80,14 +85,30 @@ export function Pricing() {
       id: 'pro',
       popular: true,
       icon: Zap
+    },
+    {
+      name: 'QR Pro',
+      price: '$2 (166Rs)',
+      description: 'Pay via QR for instant Pro access.',
+      features: [
+        'Everything in Pro',
+        'No PayPal account needed',
+        'Fast manual verification',
+        'Scan with any UPI app',
+        '5-Second Subscription'
+      ],
+      id: 'qr_pro',
+      icon: QrCode
     }
   ];
+
+  const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
 
   return (
     <div className="space-y-10 py-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="text-center space-y-2">
-        <h2 className="text-3xl font-black text-primary tracking-tight">Simple Pricing</h2>
-        <p className="text-muted-foreground font-medium">Choose the plan that fits your lifestyle.</p>
+        <h2 className="text-3xl font-black text-primary tracking-tight">Choose Your Plan</h2>
+        <p className="text-muted-foreground font-medium">Upgrade for precision AI nutritional insights.</p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
@@ -120,9 +141,23 @@ export function Pricing() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-5xl font-black">{plan.price}</span>
-                  <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ 5 seconds</span>
+                  <span className="text-4xl font-black">{plan.price}</span>
+                  <span className={`text-sm font-bold uppercase tracking-widest opacity-60`}>/ month</span>
                 </div>
+
+                {plan.id === 'qr_pro' && (
+                  <div className="bg-white p-4 rounded-3xl shadow-inner flex items-center justify-center aspect-square mb-4 border-2 border-dashed border-primary/20">
+                    <div className="relative w-full h-full">
+                      <Image 
+                        src={qrImageUrl} 
+                        alt="Payment QR Code" 
+                        fill 
+                        className="object-contain" 
+                        unoptimized
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
@@ -145,8 +180,8 @@ export function Pricing() {
                         className={`w-full h-14 rounded-2xl font-black text-lg shadow-lg ${plan.popular ? 'bg-white text-primary hover:bg-white/90' : 'bg-primary text-primary-foreground'} shadow-black/10`}
                         onClick={() => handleStartPayment(plan.id)}
                       >
-                        <ExternalLink className="mr-2 w-5 h-5" />
-                        Pay with PayPal
+                        {plan.id === 'pro' ? <ExternalLink className="mr-2 w-5 h-5" /> : <QrCode className="mr-2 w-5 h-5" />}
+                        {plan.id === 'pro' ? 'Pay with PayPal' : 'Scan to Pay'}
                       </Button>
                     ) : (
                       <div className="space-y-2 animate-in zoom-in-95 duration-300">
@@ -177,21 +212,15 @@ export function Pricing() {
           );
         })}
 
-        <Card className="border-2 border-dashed border-muted-foreground/20 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-50">
+        <Card className="border-2 border-dashed border-muted-foreground/20 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-50 min-h-[400px]">
           <PlusCircle className="w-12 h-12 text-muted-foreground/30 mb-4" />
           <h3 className="text-xl font-black text-muted-foreground/60 uppercase tracking-widest">More Coming Soon</h3>
-          <p className="text-sm font-medium text-muted-foreground/40 mt-2">We are constantly working on new features for your journey.</p>
-        </Card>
-
-        <Card className="border-2 border-dashed border-muted-foreground/10 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-30">
-          <HelpCircle className="w-10 h-10 text-muted-foreground/20 mb-3" />
-          <div className="h-4 w-24 bg-muted-foreground/10 rounded-full animate-pulse mb-2" />
-          <div className="h-3 w-32 bg-muted-foreground/5 rounded-full animate-pulse" />
+          <p className="text-sm font-medium text-muted-foreground/40 mt-2">Customized coaching and family plans.</p>
         </Card>
       </div>
 
       <p className="text-center text-[10px] text-muted-foreground/40 font-bold uppercase tracking-[0.3em]">
-        Secure Payments via PayPal • Manual Verification
+        Secure Payments • Manual Verification for QR Scans
       </p>
     </div>
   );
