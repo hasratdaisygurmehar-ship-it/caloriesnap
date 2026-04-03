@@ -43,7 +43,7 @@ function CalorieSnapContent() {
   }, [db, user]);
   const { data: profile } = useDoc(profileRef);
 
-  // Subscription Expiry Logic (Now supports short durations like 5s)
+  // Subscription Expiry Logic
   useEffect(() => {
     if (profile?.plan && profile.plan !== 'free' && profile.planExpiry) {
       const expiryDate = new Date(profile.planExpiry);
@@ -150,7 +150,7 @@ function CalorieSnapContent() {
         </header>
 
         <main className="flex-1 p-4 sm:p-8">
-          <div className="max-w-xl mx-auto">
+          <div className={`mx-auto transition-all duration-500 ${activeTab === 'pricing' ? 'max-w-6xl' : 'max-w-xl'}`}>
             {view === 'main' ? (
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
                 {renderTabContent()}
