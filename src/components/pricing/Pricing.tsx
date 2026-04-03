@@ -46,9 +46,9 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry for 5 seconds for testing (5000ms)
-    const fiveSecondsInMs = 5000;
-    const expiryDate = new Date(Date.now() + fiveSecondsInMs).toISOString();
+    // Set expiry for 30 days
+    const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+    const expiryDate = new Date(Date.now() + thirtyDaysInMs).toISOString();
     
     setDocumentNonBlocking(userRef, { 
       plan: planId,
@@ -58,7 +58,7 @@ export function Pricing() {
     setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 5 seconds (Testing Mode).`,
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 30 days.`,
     });
   };
 
@@ -121,7 +121,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[250px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[280px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
                 <div className="absolute top-4 right-4">
