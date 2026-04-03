@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle, HelpCircle } from 'lucide-react';
+import { Check, Zap, ShieldCheck, ExternalLink, QrCode, PlusCircle } from 'lucide-react';
 import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -73,7 +73,7 @@ export function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$2 (166Rs)',
+      price: '$2',
       description: 'Unlock the power of AI scanning via PayPal.',
       features: [
         'Everything in Free',
@@ -88,7 +88,7 @@ export function Pricing() {
     },
     {
       name: 'QR Pro',
-      price: '$2 (166Rs)',
+      price: '$2',
       description: 'Pay via QR for instant Pro access.',
       features: [
         'Everything in Pro',
@@ -181,7 +181,7 @@ export function Pricing() {
                         onClick={() => handleStartPayment(plan.id)}
                       >
                         {plan.id === 'pro' ? <ExternalLink className="mr-2 w-5 h-5" /> : <QrCode className="mr-2 w-5 h-5" />}
-                        {plan.id === 'pro' ? 'Pay with PayPal' : 'Scan to Pay'}
+                        {plan.id === 'pro' ? 'Pay with PayPal' : 'Pay by scanning QR'}
                       </Button>
                     ) : (
                       <div className="space-y-2 animate-in zoom-in-95 duration-300">
@@ -212,6 +212,7 @@ export function Pricing() {
           );
         })}
 
+        {/* Empty placeholder box */}
         <Card className="border-2 border-dashed border-muted-foreground/20 bg-transparent rounded-[2.5rem] flex flex-col items-center justify-center p-12 text-center opacity-50 min-h-[400px]">
           <PlusCircle className="w-12 h-12 text-muted-foreground/30 mb-4" />
           <h3 className="text-xl font-black text-muted-foreground/60 uppercase tracking-widest">More Coming Soon</h3>
