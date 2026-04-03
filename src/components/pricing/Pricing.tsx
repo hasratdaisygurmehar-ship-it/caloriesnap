@@ -46,9 +46,9 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry for 30 days (30 days * 24h * 60m * 60s * 1000ms)
-    const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
-    const expiryDate = new Date(Date.now() + thirtyDaysInMs).toISOString();
+    // Set expiry for 5 seconds for testing (5000ms)
+    const fiveSecondsInMs = 5000;
+    const expiryDate = new Date(Date.now() + fiveSecondsInMs).toISOString();
     
     setDocumentNonBlocking(userRef, { 
       plan: planId,
@@ -58,7 +58,7 @@ export function Pricing() {
     setIsConfirming(null);
     toast({
       title: "Payment Confirmed!",
-      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 30 days.`,
+      description: `Welcome to ${planId.toUpperCase()}! Your features are unlocked for 5 seconds (Testing Mode).`,
     });
   };
 
@@ -113,7 +113,7 @@ export function Pricing() {
         <p className="text-sm text-muted-foreground font-medium">Upgrade for precision AI nutritional insights.</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
         {plans.map((plan) => {
           const isCurrentPlan = currentPlan === plan.id;
           const isPaid = plan.id !== 'free';
@@ -121,7 +121,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[280px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[250px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
                 <div className="absolute top-4 right-4">
@@ -130,22 +130,22 @@ export function Pricing() {
                   </Badge>
                 </div>
               )}
-              <CardHeader className="p-5 pb-2">
+              <CardHeader className="p-6 pb-2">
                 <div className="flex items-center gap-3 mb-1">
                   <div className={`p-2 rounded-xl ${plan.popular ? 'bg-white/20' : 'bg-primary/10'}`}>
                     <plan.icon className={`w-5 h-5 ${plan.popular ? 'text-white' : 'text-primary'}`} />
                   </div>
-                  <CardTitle className="text-xl font-black">{plan.name}</CardTitle>
+                  <CardTitle className="text-2xl font-black">{plan.name}</CardTitle>
                 </div>
                 <CardDescription className={`text-xs font-medium leading-tight ${plan.popular ? 'text-white/80' : 'text-muted-foreground'}`}>
                   {plan.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="px-5 space-y-4 flex-1">
+              <CardContent className="px-6 space-y-4 flex-1">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-black">{plan.price}</span>
-                  {plan.priceDetail && <span className="text-lg font-bold opacity-80">{plan.priceDetail}</span>}
-                  <span className={`text-[9px] font-bold uppercase tracking-widest opacity-60`}>/ month</span>
+                  <span className="text-4xl font-black">{plan.price}</span>
+                  {plan.priceDetail && <span className="text-xl font-bold opacity-80">{plan.priceDetail}</span>}
+                  <span className={`text-[10px] font-bold uppercase tracking-widest opacity-60`}>/ month</span>
                 </div>
 
                 <ul className="space-y-1.5">
@@ -159,7 +159,7 @@ export function Pricing() {
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter className="p-5 pt-0">
+              <CardFooter className="p-6 pt-0">
                 {isCurrentPlan ? (
                   <Button disabled className="w-full h-12 rounded-xl font-black text-base bg-muted text-muted-foreground">
                     Current Plan
