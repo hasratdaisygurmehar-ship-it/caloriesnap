@@ -35,7 +35,7 @@ export function Pricing() {
       title: planId === 'pro' ? "Payment Link Opened" : "Scan QR Code",
       description: planId === 'pro' 
         ? "Please complete your payment on PayPal, then return here to confirm."
-        : "Please scan the QR code and complete your payment, then click confirm.",
+        : "Please scan the QR code in the next box and complete your payment.",
     });
   };
 
@@ -43,7 +43,6 @@ export function Pricing() {
     if (!user || !db) return;
     
     const userRef = doc(db, 'users', user.uid);
-    // Set expiry to 5 seconds from now for testing
     const expiryDate = new Date(Date.now() + 5000).toISOString();
     
     setDocumentNonBlocking(userRef, { 
@@ -101,7 +100,6 @@ export function Pricing() {
   ];
 
   const qrImageUrl = "https://i.freeimage.host/B9pZsTu.png";
-  const promoImageUrl = "https://picsum.photos/seed/wellness/800/1000";
 
   return (
     <div className="space-y-12 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -110,7 +108,7 @@ export function Pricing() {
         <p className="text-lg text-muted-foreground font-medium">Upgrade for precision AI nutritional insights.</p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {plans.map((plan) => {
           const isCurrentPlan = currentPlan === plan.id;
           const isPaid = plan.id !== 'free';
@@ -118,7 +116,7 @@ export function Pricing() {
           return (
             <Card 
               key={plan.id} 
-              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[420px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
+              className={`relative border-none shadow-xl rounded-[2.5rem] overflow-hidden transition-all hover:scale-[1.01] flex flex-col min-h-[380px] ${plan.popular ? 'bg-primary text-primary-foreground ring-4 ring-primary/10' : 'bg-white/80 backdrop-blur-md'}`}
             >
               {plan.popular && (
                 <div className="absolute top-6 right-6">
@@ -143,20 +141,6 @@ export function Pricing() {
                   <span className="text-4xl font-black">{plan.price}</span>
                   <span className={`text-[10px] font-bold uppercase tracking-widest opacity-60`}>/ month</span>
                 </div>
-
-                {plan.id === 'qr_pro' && (
-                  <div className="bg-white p-4 rounded-[1.5rem] shadow-inner flex items-center justify-center aspect-square mb-4 border-2 border-dashed border-primary/20 max-w-[160px] mx-auto">
-                    <div className="relative w-full h-full">
-                      <Image 
-                        src={qrImageUrl} 
-                        alt="Payment QR Code" 
-                        fill 
-                        className="object-contain" 
-                        unoptimized
-                      />
-                    </div>
-                  </div>
-                )}
 
                 <ul className="space-y-2">
                   {plan.features.map((feature) => (
@@ -213,17 +197,30 @@ export function Pricing() {
           );
         })}
 
-        <Card className="relative border-none shadow-xl rounded-[2.5rem] overflow-hidden min-h-[420px] group">
-          <Image 
-            src={promoImageUrl} 
-            alt="Healthy Living" 
-            fill 
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
-            data-ai-hint="healthy living"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8 text-white">
-            <h3 className="text-2xl font-black mb-2 uppercase tracking-tighter">Your Journey Starts Here</h3>
-            <p className="text-sm font-medium opacity-80 leading-relaxed">Join thousands of members achieving their goals with CalorieSnap AI.</p>
+        {/* Dedicated Space for Payment QR Code */}
+        <Card className="relative border-2 border-dashed border-primary/20 bg-white/40 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center p-8 text-center min-h-[380px]">
+          <div className="absolute top-6 left-6 flex items-center gap-2">
+            <QrCode className="w-4 h-4 text-primary" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Payment QR Space</span>
+          </div>
+          
+          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full max-w-[240px] aspect-square flex items-center justify-center mb-6">
+            <div className="relative w-full h-full">
+              <Image 
+                src={qrImageUrl} 
+                alt="Scan to Pay" 
+                fill 
+                className="object-contain" 
+                unoptimized
+              />
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <h3 className="text-xl font-black text-foreground">Scan to Upgrade</h3>
+            <p className="text-sm font-medium text-muted-foreground max-w-[200px] mx-auto">
+              Scan this code with any UPI or payment app to unlock QR Pro instantly.
+            </p>
           </div>
         </Card>
       </div>
